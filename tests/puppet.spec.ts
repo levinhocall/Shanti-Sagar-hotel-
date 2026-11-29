@@ -61,13 +61,23 @@ test('rig contacts a visible dish, cancels on scroll and preserves the original 
   await expect(canvas).toHaveCSS('pointer-events', 'none');
   await expect(rig).toHaveAttribute('data-phase', 'entrance');
   await expect(rig).toHaveAttribute('data-phase', 'idle', { timeout: 5500 });
-  await page.evaluate(() => {
+  // Contact feedback is transient. Register before scrolling so a slow software
+  // GPU cannot complete the pulse between two independent Playwright polls.
+  const contact = await page.evaluate(() => new Promise<{ id: string | undefined; count: number }>(resolve => {
+    const observer = new MutationObserver(() => {
+      const active = document.querySelectorAll<HTMLElement>('[data-puppet-contact="true"]');
+      if (!active.length) return;
+      observer.disconnect();
+      resolve({ id: active[0].dataset.dishId, count: active.length });
+    });
+    observer.observe(document.getElementById('menu')!, { subtree: true, attributes: true, attributeFilter: ['data-puppet-contact'] });
     const card = document.querySelector('[data-puppet-target="dish"]')!;
     scrollTo({ top: scrollY + card.getBoundingClientRect().top - innerHeight * .36, behavior: 'instant' });
-  });
+  }));
+  expect(contact.count).toBe(1);
+  expect(contact.id).toBeTruthy();
   await expect(rig).toHaveAttribute('data-contact-error', /^([0-3]\.[0-9]{2}|4\.00)$/);
   const pulsed = page.locator('[data-puppet-contact="true"]');
-  await expect(pulsed).toHaveCount(1);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect(rig).toHaveAttribute('data-phase', 'travel');
   await expect(rig).toHaveAttribute('data-direction', 'up');

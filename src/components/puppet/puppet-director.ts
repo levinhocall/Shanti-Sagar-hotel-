@@ -1,11 +1,12 @@
 import { contactPoint, distance, ease, mix, restingPose, shoulderOf, solveArm } from './puppet-rig';
+import { HOST_TIMING } from './host-timing';
 import type { Point, Pose } from './puppet-rig';
 
 type Kind = 'tap' | 'present' | 'visit' | 'happy';
 type Intent = { kind: Kind; node: HTMLElement; rect: DOMRect; elapsed: number; frameAt: number; contacted: boolean; retry: number };
 
 const TARGET = '[data-puppet-target]';
-const PAUSE_MS = 280;
+const PAUSE_MS = HOST_TIMING.dwell;
 const REACH_END = 690;
 const CONTACT_TOLERANCE = 4;
 const TARGET_COOLDOWN = 4800;
@@ -131,7 +132,7 @@ export function startPuppetDirector(
   function readGeometry(now: number) {
     if (!dirty) return;
     dirty = false;
-    const header = document.querySelector('.site-header')?.getBoundingClientRect();
+    const header = document.querySelector('header[role="banner"], body > #root header')?.getBoundingClientRect();
     headerEdge = Math.max(0, header?.bottom ?? 0);
     heroTop = sections[0]?.getBoundingClientRect().top ?? 0;
     syncScene(now);
@@ -220,10 +221,10 @@ export function startPuppetDirector(
     if (current.kind === 'tap' && typeof current.node.animate === 'function') {
       current.node.dataset.puppetContact = 'true';
       contactAnimation = current.node.animate([
-        { scale: '1', boxShadow: '0 0 0 0 #dcb16f00' },
-        { scale: '.982', boxShadow: '0 0 0 3px #dcb16fbb', offset: .19 },
-        { scale: '1.008', boxShadow: '0 0 0 5px #dcb16f35', offset: .54 },
-        { scale: '1', boxShadow: '0 0 0 6px #dcb16f00' },
+        { boxShadow: '0 0 0 0 #dcb16f00' },
+        { boxShadow: '0 0 0 3px #dcb16fbb', offset: .19 },
+        { boxShadow: '0 0 0 5px #dcb16f35', offset: .54 },
+        { boxShadow: '0 0 0 6px #dcb16f00' },
       ], { duration: 490, easing: 'ease-out' });
       contactAnimation.onfinish = () => current.node.removeAttribute('data-puppet-contact');
     }

@@ -1,13 +1,13 @@
 export const FOOD_HOTSPOTS = {
-  paneer: { name: 'Paneer', description: 'Rust coloured gravy, paneer cubes and a swirl of cream in a brass bowl.' },
-  dal: { name: 'Dal', description: 'Golden lentils with a scatter of tempering spices and coriander.' },
-  rice: { name: 'Rice', description: 'A mound of basmati with saffron coloured grains and herbs.' },
+  rim: { name: 'Rolled rim', description: 'Two fine beads catch the light along the edge of the brass thali.' },
+  bowl: { name: 'Katori', description: 'The rounded serving bowls have a polished lip and a gently brushed copper finish.' },
+  foot: { name: 'Raised foot', description: 'A low turned foot lifts the platter slightly above the table.' },
 } as const;
 
 export const LIGHTS = {
-  golden: { name: 'Golden', color: '#ffdfad', fill: '#a6c6bb', intensity: 3.5 },
-  candle: { name: 'Candlelight', color: '#ffab61', fill: '#be8253', intensity: 2.1 },
-  daylight: { name: 'Daylight', color: '#fff2e4', fill: '#d0e5ff', intensity: 3.6 },
+  golden: { name: 'Golden', color: '#ffe3b7', fill: '#ebd6be', intensity: 2.5 },
+  candle: { name: 'Candlelight', color: '#ffc18a', fill: '#c99475', intensity: 1.7 },
+  daylight: { name: 'Daylight', color: '#fff6ea', fill: '#d6e5f1', intensity: 2.8 },
 } as const;
 
 export type LightMode = keyof typeof LIGHTS;

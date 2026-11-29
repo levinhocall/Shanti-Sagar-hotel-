@@ -20,10 +20,10 @@ test('the editorial host notices a dish after scrolling, reacts, and clears when
   // Start a new viewport visit even if the card was briefly visible during filtering.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(dish).not.toBeInViewport();
-  await expect(host).toHaveAttribute('data-host-phase', 'idle');
+  await expect(host).toHaveAttribute('data-host-phase', 'IDLE');
   await host.evaluate(element => {
     const watcher = new MutationObserver(() => {
-      if (element.getAttribute('data-host-phase') !== 'notice') return;
+      if (element.getAttribute('data-host-phase') !== 'OBSERVING') return;
       element.setAttribute('data-test-noticed', 'true');
       watcher.disconnect();
     });
@@ -33,10 +33,12 @@ test('the editorial host notices a dish after scrolling, reacts, and clears when
   await expect(dish).toBeInViewport({ ratio: .85 });
   await expect(host).toHaveAttribute('data-test-noticed', 'true');
   await expect(dish).toHaveAttribute('data-host-highlight', 'true');
-  await expect(dish.locator('img[src$="approval.webp"]')).toBeVisible();
+  await expect(host).toHaveAttribute('data-host-target', 'paneer-curry');
+  await expect(host.locator('.host-selection')).toHaveText('Paneer curry');
+  await expect(dish.locator('.mascot-image')).toHaveCount(0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(dish).toHaveAttribute('data-host-highlight', 'false');
-  await expect(host).toHaveAttribute('data-host-phase', 'idle');
+  await expect(host).toHaveAttribute('data-host-phase', 'IDLE');
   await dish.click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Paneer curry' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -63,7 +65,7 @@ test('reduced motion keeps the character still and dish opening works on touch o
   if (isMobile) await dish.tap();
   else await dish.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(host).toHaveAttribute('data-host-phase', 'idle');
+  await expect(host).toHaveAttribute('data-host-phase', 'IDLE');
 });
 
 test('missing mascot artwork leaves the fallback and dish controls usable', async ({ page }) => {
@@ -88,4 +90,20 @@ test('the legacy public puppet link shows the character without a rig overlay', 
   await mascot.scrollIntoViewIfNeeded();
   await expect(mascot).toHaveAttribute('data-mascot-status', 'ready');
   await expect(page.locator('.puppet-calibration, .puppet-canvas')).toHaveCount(0);
+});
+
+test('focus presents the selected dish, returns to idle and preserves activation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#menu');
+  const host = page.getByRole('complementary', { name: 'Illustrated host' });
+  const card = page.getByRole('button', { name: /Masala dosa/i });
+  await card.scrollIntoViewIfNeeded();
+  await card.focus();
+  await expect(host).toHaveAttribute('data-host-target', 'masala-dosa');
+  await expect(host).toHaveAttribute('data-host-phase', 'PRESENTING');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(host).toHaveAttribute('data-host-phase', 'IDLE');
+  await expect(card).toBeFocused();
+  await card.press('Enter');
+  await expect(page.getByRole('dialog').getByRole('heading', { name: /masala dosa/i })).toBeVisible();
 });

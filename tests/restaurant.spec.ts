@@ -8,10 +8,10 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]) })
 
 test('hero, navigation, local images and responsive layout', async ({ page }, info) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Pure vegetarian\.\s*Pure happiness\./)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/The art of\s*Indian dining\./)
   await page.evaluate(() => document.fonts.ready)
-  await expect(page.getByRole('img', { name: /Illustrative masala dosa/ })).toBeVisible()
-  await expect.poll(() => page.getByRole('img', { name: /Illustrative masala dosa/ }).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+  await expect(page.getByRole('img', { name: /Illustrative vegetarian thali/ })).toBeVisible()
+  await expect.poll(() => page.getByRole('img', { name: /Illustrative vegetarian thali/ }).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   expect(await page.evaluate(() => innerWidth)).toBeLessThanOrEqual(info.project.name === 'desktop' ? 1440 : 413)
   if (info.project.name !== 'desktop') {
@@ -22,7 +22,7 @@ test('hero, navigation, local images and responsive layout', async ({ page }, in
     await expect(page).toHaveURL(/#menu/)
     await page.goto('/')
   }
-  await page.getByRole('img', { name: /Illustrative masala dosa/ }).evaluate((image: HTMLImageElement) => image.decode())
+  await page.getByRole('img', { name: /Illustrative vegetarian thali/ }).evaluate((image: HTMLImageElement) => image.decode())
   await expect(page.locator('.hero-copy')).toHaveCSS('opacity', '1')
   await page.screenshot({ path: `test-results/preview-${info.project.name}.png` })
 })
@@ -108,7 +108,7 @@ test('public contact links use verified listings and the map loads on request', 
 test('failed images retain a useful accessible fallback', async ({ page }) => {
   await page.route('**/images/**', route => route.abort())
   await page.reload()
-  await expect(page.getByRole('img', { name: /Illustrative masala dosa/ })).toContainText('Image unavailable')
+  await expect(page.getByRole('img', { name: /Illustrative vegetarian thali/ })).toContainText('Image unavailable')
 })
 test('3D is opt-in, loads on demand and can return to still life', async ({ page }, info) => {
   test.skip(info.project.name === 'iphone-webkit', 'Successful rendering is tested in Chromium; WebKit uses a separate fallback smoke test.')
@@ -119,9 +119,9 @@ test('3D is opt-in, loads on demand and can return to still life', async ({ page
   await expect.poll(() => page.locator('.scene-host canvas').evaluate((canvas: HTMLCanvasElement) => { const gl = canvas.getContext('webgl2') || canvas.getContext('webgl'); return !!gl?.getParameter(gl.CURRENT_PROGRAM) })).toBe(true)
   await expect(page.locator('.sculpture-stage')).toHaveAttribute('data-render-ready', 'true')
   await page.getByRole('button', { name: 'Rotate right' }).click()
-  await page.getByRole('button', { name: 'Rice', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Rice', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('A mound of basmati', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: 'Katori', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Katori', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('The rounded serving bowls', { exact: false })).toBeVisible()
   await page.locator('.sculpture-stage').scrollIntoViewIfNeeded()
   await page.screenshot({ path: `test-results/preview-3d-${info.project.name}.png` })
   await page.getByRole('button', { name: 'Return to still life' }).click()

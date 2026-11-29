@@ -41,6 +41,7 @@ export function MascotRenderer({ expression, visible, gazeX, gazeY, tilt, onHell
 
   useEffect(() => {
     if (!visible) return;
+    if (expression === 'idle') { setPose('idle'); return; }
     let current = true;
     if (isMascotPoseLoaded(expression)) setPose(expression);
     else {
