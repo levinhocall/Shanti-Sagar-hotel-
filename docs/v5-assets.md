@@ -32,7 +32,6 @@ Dimensions below describe the original source when available. Pixel measurements
 | Unsplash paneer | 3648 × 5472 | Creator name unavailable in the source metadata reviewed. Source photo ID is retained above. [Original metadata](https://images.unsplash.com/photo-1631452180519-c014fe946bc7?fm=json) |
 | Unsplash biryani | 6720 × 4480 | Original metadata credits Anil Sharma. [Original metadata](https://images.unsplash.com/photo-1642821373181-696a54913e93?fm=json) |
 | Inherited concept food art | Original generation dimensions unavailable | Largest retained thali concept export is 1440 × 1080. Dosa concept export is 900 × 675. V4 exports range from 256 × 256 material crops to the 1600 × 900 paneer cover. [V4 export inventory](v4-food-assets.md) |
-| Inherited illustrated host | Reference original and generator master dimensions unavailable | Supplied WebP expressions, eyes and pupils measure 384 × 384. The original reference release and rights chain remain outstanding. |
 | Geometry, vector marks, variable fonts and interface icons | Resolution independent | Kept in vector, outline or geometric form. Attribution and software licences are listed above. |
 
 [Source review and owner-asset intake status](v5-business-sources.md)

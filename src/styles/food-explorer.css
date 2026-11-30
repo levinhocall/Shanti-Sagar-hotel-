@@ -11,6 +11,7 @@
 .menu-print { margin: 0; min-width: 0; }
 .menu-print-photo { position: relative; aspect-ratio: 1.48; overflow: hidden; background: radial-gradient(ellipse at 48% 34%,#8a6349,#533c2b 47%,#2d241a 85%); }
 .menu-print-photo .menu-still { width: 100%; height: 100%; object-fit: cover; transition: opacity .38s ease; }
+.menu-print-photo[data-immersive-ready='true'] { background: #503728 url('/images/v5/dining-surface.webp') 42% 70% / 130% no-repeat; }
 .menu-print-photo[data-immersive-ready='true'] > .menu-still { opacity: 0; }
 .menu-film-caption { padding: 1rem 0 0; }
 .selected-dish h3 { font: italic 500 clamp(2rem,3.4vw,3.6rem)/1 var(--font-display,Georgia,serif); letter-spacing: -.04em; }

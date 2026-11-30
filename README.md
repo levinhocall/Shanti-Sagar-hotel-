@@ -21,7 +21,7 @@ The production build writes static HTML, responsive art, locally served fonts an
 
 ## Source guide
 
-- `src/components/` contains the cover, plate sequence, dish explorer, table, hospitality sections and native dialogs. The illustrated host and local calibration rig have dedicated subdirectories.
+- `src/components/` contains the cover, plate sequence, dish explorer, table, hospitality sections and native dialogs. The development chef rig lives in the puppet subdirectory.
 - `src/data/` holds restaurant contacts, menu examples, asset references and story chapters.
 - `src/hooks/` coordinates native scroll effects, rendering tiers and browser history.
 - `src/styles/` contains design tokens and section styles. The conveyor UI lives in `components/ui/`.
