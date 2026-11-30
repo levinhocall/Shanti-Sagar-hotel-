@@ -1,9 +1,9 @@
-// Both the illustrated menu and local IK calibration use the same dwell threshold.
 export const HOST_TIMING = {
-  dwell: 650,
   observe: 140,
-  reach: 360,
-  present: 1750,
-  return: 300,
-  scrollSettle: 150,
+  track: 190,
+  dwell: 650,
+  reach: 410,
+  present: 1250,
+  return: 370,
+  scrollSettle: 160,
 } as const;

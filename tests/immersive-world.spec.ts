@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+async function visitStage(page: Page, name: string) {
+  const stage = page.locator(`[data-immersive="${name}"]`)
+  await stage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(stage).toHaveAttribute('data-immersive-ready', 'true', { timeout: 15000 })
+  await expect(page.locator('.immersive-world')).toHaveAttribute('data-scene', name)
+}
+
+test('one automatically rendered canvas survives forward and reverse camera travel', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Chromium provides a deterministic SwiftShader WebGL implementation.')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const world = page.locator('.immersive-world')
+  const canvas = world.locator('canvas')
+  await visitStage(page, 'hero')
+  await expect(canvas).toHaveCount(1)
+  const original = await canvas.elementHandle()
+  for (const section of ['plate', 'menu', 'dining', 'menu', 'plate', 'hero']) {
+    await visitStage(page, section)
+    expect(await canvas.evaluate((el, first) => el === first, original)).toBe(true)
+    expect(Number(await world.getAttribute('data-triangles'))).toBeGreaterThan(0)
+    expect(Number(await world.getAttribute('data-render-calls'))).toBeGreaterThan(0)
+  }
+  await expect(page.locator('canvas')).toHaveCount(1)
+})
+
+test('losing and restoring the WebGL context preserves the poster and resumes rendering', async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== 'chromium' || isMobile, 'Explicit loss and restoration is exercised in desktop Chromium.')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await visitStage(page, 'hero')
+  const world = page.locator('.immersive-world')
+  const extension = await world.locator('canvas').evaluateHandle((canvas: HTMLCanvasElement) =>
+    canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!)
+  await extension.evaluate(api => api.loseContext())
+  await expect(world).toHaveAttribute('data-state', 'lost')
+  await expect(page.locator('[data-immersive="hero"]')).not.toHaveAttribute('data-immersive-ready', 'true')
+  await expect(page.locator('#home .cover-photograph')).toBeVisible()
+  await extension.evaluate(api => api.restoreContext())
+  await visitStage(page, 'hero')
+  await expect(world.locator('canvas')).toHaveCount(1)
+  await extension.dispose()
+})

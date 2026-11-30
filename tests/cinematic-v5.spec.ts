@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 
 test('cinematic V5 stays usable from narrow phones to wide desktops', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('main')).toHaveAttribute('data-design-version', 'cinematic-v5')
+  await expect(page.locator('main')).toHaveAttribute('data-design-version', 'immersive-3d')
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
@@ -17,16 +17,25 @@ test('cinematic V5 stays usable from narrow phones to wide desktops', async ({ p
   }
 })
 
-test('3D JavaScript is absent from initial loading and WebP imagery resolves', async ({ page }) => {
-  const threeRequests: string[] = []
-  page.on('request', request => { if (/\/(three-core|three-renderer|ThreeCanvas)-/.test(request.url())) threeRequests.push(request.url()) })
+test('reduced motion loads the responsive photograph and avoids the 3D bundle', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const requests: string[] = []
+  page.on('request', request => { if (/\/(three-core|three-renderer)-/.test(request.url())) requests.push(request.url()) })
   await page.goto('/')
-  const hero = page.getByRole('img', { name: /Illustrative vegetarian thali/ })
-  await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
-  expect(await hero.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(/\.webp$/)
-  await page.getByRole('heading', { name: /A seat at the table/ }).scrollIntoViewIfNeeded()
-  expect(threeRequests).toEqual([])
-  await expect(page.locator('.scene-host canvas')).toHaveCount(0)
+  const photo = page.locator('main[data-design-version] .cover-photograph')
+  expect(await photo.evaluate(async (img: HTMLImageElement) => { await img.decode(); return img.naturalWidth })).toBeGreaterThan(0)
+  await page.locator('#experience').scrollIntoViewIfNeeded()
+  expect(requests).toEqual([])
+  await expect(page.locator('.immersive-world canvas')).toHaveCount(0)
+})
+
+test('failed images retain a useful accessible fallback', async ({ page }) => {
+  // Intercept before the first navigation, including the responsive preloads.
+  // WebKit can reuse a decoded picture from memory on a same-document reload.
+  await page.route('**/images/**', route => route.abort())
+  await page.goto('/')
+  const fallback = page.locator('main[data-design-version] #home').getByRole('img', { name: /Illustrative vegetarian thali/ })
+  await expect(fallback).toContainText('Image unavailable')
 })
 
 test('scroll story completes its reveal and reduced motion shows readable text immediately', async ({ page }) => {
@@ -51,12 +60,11 @@ test('no WebGL keeps the photo and controls usable', async ({ page }) => {
     } as typeof getContext;
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Explore in 3D' }).click()
-  await expect(page.getByRole('status')).toContainText('3D is unavailable')
-  await expect(page.locator('.scene-host canvas')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Paneer', exact: true }).click()
-  const table = page.getByRole('region', { name: 'A seat at the table.' })
-  await expect(table.getByRole('img', { name: 'Illustrative photo of paneer curry' })).toBeVisible()
+  await expect(page.locator('#home .cover-photograph')).toBeVisible()
+  await page.locator('#menu [data-dish-id="paneer-curry"]').click()
+  await page.getByRole('button', { name: 'View dish details' }).click()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Paneer curry' })).toBeVisible()
+  await expect(page.locator('[data-immersive-ready="true"]')).toHaveCount(0)
 })
 
 test('homepage and sample dish dialog pass axe WCAG A and AA rules', async ({ page }) => {
@@ -64,7 +72,8 @@ test('homepage and sample dish dialog pass axe WCAG A and AA rules', async ({ pa
   await page.goto('/')
   const scan = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect((await scan()).violations).toEqual([])
-  await page.getByRole('button', { name: /Idli & sambar/i }).click()
+  await page.locator('#menu [data-dish-id="idli-sambar"]').click()
+  await page.getByRole('button', { name: 'View dish details' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   expect((await scan()).violations).toEqual([])
 })
@@ -76,7 +85,7 @@ test('mobile navigation supports Escape and all detail controls remain keyboard-
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused()
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden()
-  const card = page.getByRole('button', { name: /Idli & sambar/i })
+  const card = page.getByRole('button', { name: 'View dish details' })
   await card.scrollIntoViewIfNeeded()
   await card.press('Enter')
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -114,45 +123,10 @@ test('the printed menu and visit details work with JavaScript disabled', async (
 test('a reduced-motion visitor can consult the dining notes without a renderer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await expect(page.locator('#home')).toHaveAttribute('data-quality', 'fallback')
+  await expect(page.locator('.immersive-world')).toHaveAttribute('data-quality', 'fallback')
   await expect(page.getByRole('button', { name: 'Explore thali photographic depth' })).toHaveCount(0)
   const question = page.getByText('What cuisines are listed?', { exact: true })
   await question.press('Enter')
   await expect(page.getByRole('link', { name: 'View the listed menu' })).toBeVisible()
   await expect(page.locator('canvas')).toHaveCount(0)
-})
-
-test('photographic relief handles context loss and can reopen cleanly', async ({ page, isMobile, browserName }) => {
-  test.skip(isMobile || browserName !== 'chromium', 'High-quality desktop relief is covered with software WebGL.')
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
-  const toggle = page.getByRole('button', { name: 'Explore thali photographic depth' })
-  const photograph = page.getByRole('img', { name: /Illustrative vegetarian thali/ })
-  await expect.poll(() => photograph.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
-  const plateBrightness = async () => {
-    const shot = await page.locator('.cover-plate').screenshot()
-    return page.evaluate(async src => {
-      const image = new Image()
-      image.src = src
-      await image.decode()
-      const canvas = document.createElement('canvas')
-      canvas.width = 1
-      canvas.height = 1
-      const context = canvas.getContext('2d')!
-      context.drawImage(image, 0, 0, 1, 1)
-      return context.getImageData(0, 0, 1, 1).data[0]
-    }, 'data:image/png;base64,' + shot.toString('base64'))
-  }
-  const posterBrightness = await plateBrightness()
-  await toggle.click()
-  const relief = page.locator('.cover-relief canvas')
-  await expect(page.getByText('Photographic relief active.', { exact: true })).toBeAttached()
-  expect(await plateBrightness()).toBeGreaterThan(posterBrightness * .65)
-  await relief.dispatchEvent('webglcontextlost')
-  await expect(relief).toHaveCount(0)
-  await expect(photograph).toBeVisible()
-  await toggle.click()
-  await expect(page.getByText('Photographic relief active.', { exact: true })).toBeAttached()
-  await page.getByRole('button', { name: 'Return to thali photograph' }).click()
-  await expect(relief).toHaveCount(0)
 })

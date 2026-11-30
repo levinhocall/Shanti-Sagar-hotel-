@@ -1,3 +1,5 @@
+import { BookOpen, NavigationArrow, Phone, ShoppingBag } from '@phosphor-icons/react';
+import { DIRECTIONS, RESTAURANT_INFO } from '../data/restaurantData';
 import { BrandLotus } from './BrandLotus';
 
 export function Footer() {
@@ -19,6 +21,12 @@ export function Footer() {
           <a href="/licenses/food-photography.html">Photography credits</a>
         </div>
       </div>
+      <nav className="mobile-dining-actions" aria-label="Restaurant quick actions">
+        <a href="#menu"><BookOpen size={19} aria-hidden />Menu</a>
+        <a href={`tel:${RESTAURANT_INFO.phone}`}><Phone size={19} aria-hidden />Call</a>
+        <a href={DIRECTIONS} target="_blank" rel="noreferrer"><NavigationArrow size={19} aria-hidden />Directions</a>
+        <a href={RESTAURANT_INFO.orderUrl} target="_blank" rel="noreferrer"><ShoppingBag size={19} aria-hidden />Order</a>
+      </nav>
     </footer>
   );
 }

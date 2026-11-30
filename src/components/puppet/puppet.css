@@ -13,5 +13,5 @@
   font: 600 .72rem/1.4 'Manrope Variable', sans-serif;
 }
 .puppet-fallback { display: flex; align-items: center; gap: .5rem; }
-.puppet-fallback img { object-fit: contain; }
+[data-puppet-contact="true"] { outline: 2px solid #d4a85c; outline-offset: 3px; }
 body:has(dialog[open]) :is(.puppet-calibration, .puppet-fallback) { visibility: hidden; }

@@ -16,7 +16,7 @@ export function GalleryLightbox({ open }: { open: (panel: Panel, trigger: HTMLEl
             const small = item.large ? item.src : item.src.replace('.webp', '-480.webp');
             const large = item.large ?? item.src.replace('.webp', '-900.webp');
             return (
-              <button className="gallery-plate" key={item.id} aria-label={`Open gallery: ${item.title}`}
+              <button className="gallery-plate" key={item.id} aria-label={`Open gallery: ${item.title}${item.conceptOnly ? " · Concept art" : ""}`}
                 onClick={event => open({ kind: 'gallery', id: item.id }, event.currentTarget)}>
                 <span className="gallery-frame">
                   <FoodImage src={small} srcSet={`${small} ${item.large ? 600 : 480}w, ${large} ${item.large ? 960 : 900}w`}
@@ -24,7 +24,7 @@ export function GalleryLightbox({ open }: { open: (panel: Panel, trigger: HTMLEl
                     loading="lazy" decoding="async" alt="" />
                   <span className="gallery-expand"><ArrowsOut size={18} aria-hidden /></span>
                 </span>
-                <span className="gallery-caption">{item.title}{item.conceptOnly && <small>Concept art</small>}</span>
+                <span className="gallery-caption">{item.title}{item.conceptOnly && ' '}{item.conceptOnly && <small>Concept art</small>}</span>
               </button>
             );
           })}

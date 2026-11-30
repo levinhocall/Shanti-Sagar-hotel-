@@ -127,3 +127,32 @@
   .footer-colophon { margin-top: 1.5rem; }
   .visit-map-paper iframe, .visit-address-card { min-height: 20rem; }
 }
+
+.mobile-dining-actions { display: none; }
+@media (max-width: 700px) {
+  html { scroll-padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .hospitality-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .mobile-dining-actions {
+    position: fixed;
+    z-index: 12;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 2px max(6px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(6px, env(safe-area-inset-left, 0px));
+    background: #231b15;
+    color: #f5eddf;
+    border-top: 1px solid #806b51;
+  }
+  .mobile-dining-actions a {
+    display: flex;
+    min-height: 52px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font: 600 .77rem/1.2 var(--font-body, sans-serif);
+  }
+  .mobile-dining-actions svg { color: #dfb771; }
+  .mobile-dining-actions a:focus-visible { outline-offset: -3px; }
+  body:has(dialog[open]) .mobile-dining-actions { display: none; }
+}

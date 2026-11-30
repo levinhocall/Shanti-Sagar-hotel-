@@ -1,5 +1,6 @@
 import { MotionConfig, LayoutGroup } from 'motion/react';
 import { Navigation } from './components/Navigation';
+import { ImmersiveStage } from './components/ImmersiveStage';
 import { CinematicHero } from './components/CinematicHero';
 import { RestaurantStory } from './components/RestaurantStory';
 import { TableExperience } from './components/TableExperience';
@@ -22,11 +23,12 @@ export default function App() {
       <LayoutGroup id="shanti-sagar">
         <a className="skip-link" href="#main">Skip to content</a>
         <Navigation />
-        <main id="main" tabIndex={-1} data-design-version="cinematic-v5">
+        {!rigTest && <ImmersiveStage />}
+        <main id="main" tabIndex={-1} data-design-version="immersive-3d">
           <CinematicHero />
           <FoodCinematicScroll />
-          <FoodExplorer open={explorer.open} showHost={!rigTest} />
-          <TableExperience open={explorer.open} />
+          <FoodExplorer open={explorer.open} />
+          <TableExperience />
           <RestaurantStory />
           <DiningFacilities />
           <GalleryLightbox open={explorer.open} />

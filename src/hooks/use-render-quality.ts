@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export type RenderQuality = 'high' | 'balanced' | 'low' | 'fallback';
+export type RenderQuality = 'ultra' | 'high' | 'balanced' | 'low' | 'fallback';
 
 interface Connection extends EventTarget {
   saveData?: boolean;
@@ -11,8 +11,7 @@ function getConnection() {
   return (navigator as Navigator & { connection?: Connection }).connection;
 }
 
-// No probe canvas on the critical path. Each opt-in renderer handles a real
-// context-creation failure and can recover independently of these estimates.
+// The shared renderer negotiates its single context after the poster is visible.
 export function readRenderQuality(): RenderQuality {
   const connection = getConnection();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -24,6 +23,7 @@ export function readRenderQuality(): RenderQuality {
   if ((memory && memory <= 2) || (cores && cores <= 2) || connection?.effectiveType === '3g') return 'low';
   if (matchMedia('(pointer: coarse), (max-width: 900px)').matches ||
       (memory && memory <= 6) || (cores && cores <= 4)) return 'balanced';
+  if (memory && memory >= 8 && cores >= 8 && innerWidth >= 1440) return 'ultra';
   return 'high';
 }
 

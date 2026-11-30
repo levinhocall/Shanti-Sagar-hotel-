@@ -29,14 +29,15 @@ test('hero, navigation, local images and responsive layout', async ({ page }, in
 test('category filter, immersive details, tabs, browser Back, scroll and focus restoration', async ({ page }) => {
   await page.getByRole('link', { name: 'Explore Menu', exact: true }).click()
   await expect(page).toHaveURL(/#menu$/)
-  // Wait for native smooth scrolling to finish before clicking a moving target.
+  // Chapter changes above the menu must preserve native anchor alignment.
   await expect.poll(() => page.locator('#menu').evaluate(section => {
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
     return Math.abs(section.getBoundingClientRect().top - padding)
   })).toBeLessThan(3)
+  await expect(page.locator('#menu-heading')).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'North Indian', exact: true }).click()
   await expect(page.locator('.dish')).toHaveCount(1)
-  const card = page.getByRole('button', { name: /Paneer curry/i })
+  const card = page.getByRole('button', { name: 'View dish details' })
   await card.scrollIntoViewIfNeeded()
   // Playwright may scroll again while waiting for the filtered card to settle.
   // Record the position at the click, which is the point the explorer restores.
@@ -46,7 +47,7 @@ test('category filter, immersive details, tabs, browser Back, scroll and focus r
     }, { capture: true, once: true })
   })
   await card.click()
-  const scrollAtClick = await page.locator('.dish').getAttribute('data-test-scroll')
+  const scrollAtClick = await card.getAttribute('data-test-scroll')
   expect(scrollAtClick).not.toBeNull()
   const scroll = Number(scrollAtClick)
   const dialog = page.getByRole('dialog')
@@ -104,28 +105,4 @@ test('public contact links use verified listings and the map loads on request', 
   await page.route('https://www.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<h1>External map test stub</h1>' }))
   await page.getByRole('button', { name: 'Load Google Maps' }).click()
   await expect(page.getByTitle('Google Maps search for Shanti Sagar Pure Veg in Ulhasnagar')).toBeVisible()
-})
-test('failed images retain a useful accessible fallback', async ({ page }) => {
-  await page.route('**/images/**', route => route.abort())
-  await page.reload()
-  await expect(page.getByRole('img', { name: /Illustrative vegetarian thali/ })).toContainText('Image unavailable')
-})
-test('3D is opt-in, loads on demand and can return to still life', async ({ page }, info) => {
-  test.skip(info.project.name === 'iphone-webkit', 'Successful rendering is tested in Chromium; WebKit uses a separate fallback smoke test.')
-  await expect(page.locator('.scene-host canvas')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Explore in 3D', exact: true }).click()
-  await expect(page.locator('.scene-host canvas')).toBeVisible({ timeout: 20000 })
-  expect(await page.locator('.scene-host canvas').evaluate((canvas: HTMLCanvasElement) => !!(canvas.getContext('webgl2') || canvas.getContext('webgl')))).toBe(true)
-  await expect.poll(() => page.locator('.scene-host canvas').evaluate((canvas: HTMLCanvasElement) => { const gl = canvas.getContext('webgl2') || canvas.getContext('webgl'); return !!gl?.getParameter(gl.CURRENT_PROGRAM) })).toBe(true)
-  await expect(page.locator('.sculpture-stage')).toHaveAttribute('data-render-ready', 'true')
-  await page.getByRole('button', { name: 'Rotate right' }).click()
-  await page.getByRole('button', { name: 'Katori', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Katori', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('The rounded serving bowls', { exact: false })).toBeVisible()
-  await page.locator('.sculpture-stage').scrollIntoViewIfNeeded()
-  await page.screenshot({ path: `test-results/preview-3d-${info.project.name}.png` })
-  await page.getByRole('button', { name: 'Return to still life' }).click()
-  await expect(page.locator('.scene-host canvas')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Explore in 3D', exact: true }).click()
-  await expect(page.locator('.sculpture-stage')).toHaveAttribute('data-render-ready', 'true')
 })

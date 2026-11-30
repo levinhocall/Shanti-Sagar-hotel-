@@ -11,11 +11,11 @@ export function LocationAndContact() {
           <p className="hospitality-kicker">Visit &amp; contact</p>
           <h2 id="visit-heading" className="hospitality-heading">Meet us in <em>Ulhasnagar.</em></h2>
           <address>{RESTAURANT_INFO.address}</address>
-          <div className="hospitality-actions" data-mascot-reaction="approval">
+          <div className="hospitality-actions">
             <a className="visit-directions" href={DIRECTIONS} data-puppet-target="visit" target="_blank" rel="noreferrer"><NavigationArrow size={18} aria-hidden /> Get directions</a>
             <a className="visit-call" href={`tel:${RESTAURANT_INFO.phone}`}><Phone size={17} aria-hidden /> Call {RESTAURANT_INFO.phoneLabel}</a>
           </div>
-          <div className="hospitality-listings" data-mascot-reaction="approval">
+          <div className="hospitality-listings">
             <a href={RESTAURANT_INFO.district} target="_blank" rel="noreferrer">Check hours on District</a>
             <a href={RESTAURANT_INFO.orderUrl} target="_blank" rel="noreferrer">Order on Zomato</a>
           </div>

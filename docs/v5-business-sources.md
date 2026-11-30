@@ -19,3 +19,20 @@ Listings were checked on 29 November 2026. The public website is an independent 
 - [Restaurant Guru contact and address](https://restaurant-guru.in/Shanti-Sagar-Navi-Mumbai)
 
 The Zomato evidence includes indexed snapshots. Direct retrieval of the order page in this environment was restricted. Checkout and restaurant ownership have not been verified.
+
+## Menu and photography follow-up · 30 November 2026
+
+| Public destination | Evidence retrieved | Use in the concept |
+| --- | --- | --- |
+| Google Maps | Reviewed the name-and-address search. The search tool could not retrieve the Maps page. Place ID, profile ownership, photo authorship and a direct restaurant gallery licence remain unverified. | Link the name-and-address search, directions and on-demand Google embed. Map photography remains on Google's service. |
+| Zomato | An indexed order-menu result at this location names Masala Dosa, Idli Sandwitch and Paneer Biryani. Listings can change. The result supports names and cuisine families only. | Keep the dish explorer clearly labeled as a sample. Link to the original ordering page for current dishes and prices. |
+| District | The matching restaurant listing includes a six-page food menu and guest review imagery. The evidence supplied no licence to republish those scans or photographs on a commercial website. | Provide the District link. Leave its images with their publisher. |
+| Swiggy | An indexed Ulhasnagar listing names Shanti Sagar Pure Veg Restaurant at shops 1–4, Maharishi Apartment. | Secondary menu research only. Retain the pre-existing Zomato order destination. |
+| Owner-supplied assets | No original restaurant photograph, menu artwork, release or written permission accompanied the brief or repository. | Credits identify representative photography and generated concept studies. Production intake requires the source file, photographer or rights holder, rights grant, permitted uses and relationship to this exact location. |
+
+The mobile action bar uses the sample menu anchor, the corroborated landline, Google directions and the existing Zomato ordering destination. It does not initiate a call or submit an order until a visitor follows an external action.
+
+- [Google Maps name and address search](https://www.google.com/maps/search/?api=1&query=Shanti%20Sagar%20Pure%20Veg%2C%20Maharishi%20Complex%2C%20Camp%20Road%2C%20Ulhasnagar)
+- [District menu listing](https://www.district.in/dining/mumbai/shanti-sagar-pure-veg-ulhasnagar-thane)
+- [Zomato order menu](https://www.zomato.com/mumbai/shanti-sagar-pure-veg-ulhasnagar-thane/order)
+- [Swiggy restaurant listing](https://www.swiggy.com/city/mumbai/shanti-sagar-pure-veg-restaurant-ulhasnagar-rest1062623)

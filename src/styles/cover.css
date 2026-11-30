@@ -115,3 +115,19 @@
   .cover-colophon { gap: 6px; }
   .cover-caption { gap: 3px; }
 }
+@media (max-width: 700px) {
+  .cover-camera-arrival { animation: none; }
+}
+
+.immersive-world { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.immersive-world canvas { display: block; width: 100%; height: 100%; }
+.dining-cover { isolation: auto; }
+.dining-cover .cover-layout { z-index: 3; }
+.cover-plate[data-immersive-ready="true"] {
+  background: #251910 url('/images/v5/dining-surface.webp') center center / cover no-repeat;
+}
+.cover-plate .cover-camera { transition: opacity .4s ease; }
+.cover-plate[data-immersive-ready="true"] .cover-camera { opacity: 0; }
+@media (min-width: 701px) {
+  .dining-cover .cover-plate { left: 32%; }
+}

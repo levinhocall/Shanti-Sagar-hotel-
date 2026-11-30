@@ -39,14 +39,14 @@ export function Navigation() {
 
   return <header className="cover-masthead">
     <div className="cover-navigation">
-      <a className="cover-brand" href="#home" aria-label="Shanti Sagar Pure Veg, home">
-        <BrandLotus /><span>Shanti Sagar<small>Pure Veg</small></span>
+      <a className="cover-brand" href="#home">
+        <BrandLotus /><span>Shanti Sagar{' '}<small>Pure Veg</small></span>
       </a>
-      <nav className="cover-desktop-links" aria-label="Main navigation" data-mascot-reaction="curious">
+      <nav className="cover-desktop-links" aria-label="Main navigation">
         {links.map(([label,id]) => <a key={id} href={'#' + id} aria-current={current === id ? 'location' : undefined}>{label}</a>)}
       </nav>
       <div className="cover-nav-actions">
-        <a className="cover-nav-visit" href="#location" data-mascot-reaction="approval"><MapPin size={16} aria-hidden /><span>Visit us</span></a>
+        <a className="cover-nav-visit" href="#location"><MapPin size={16} aria-hidden /><span>Visit us</span></a>
         <button className="cover-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-menu"
           onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
           <span className="menu-glyph" aria-hidden><i /><i /></span>
@@ -55,7 +55,7 @@ export function Navigation() {
     </div>
     <dialog id="mobile-menu" className="menu-dialog cover-menu" ref={dialog} aria-label="Navigation menu" onClose={() => setOpen(false)}>
       <div className="menu-dialog-head">
-        <span className="cover-brand"><BrandLotus /><span>Shanti Sagar<small>Pure Veg</small></span></span>
+        <span className="cover-brand"><BrandLotus /><span>Shanti Sagar{' '}<small>Pure Veg</small></span></span>
         <button autoFocus className="icon-button" aria-label="Close navigation" onClick={() => dialog.current?.close()}><span className="menu-glyph close-glyph" aria-hidden><i /><i /></span></button>
       </div>
       {open && <nav aria-label="Mobile navigation">

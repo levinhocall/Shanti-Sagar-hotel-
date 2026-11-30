@@ -13,7 +13,26 @@ All paths are relative to `public/` unless specified. Responsive variants share 
 | images/paneer* | Unsplash, [photo-1631452180519-c014fe946bc7](https://images.unsplash.com/photo-1631452180519-c014fe946bc7) | [Unsplash License](https://unsplash.com/license) | Responsive WebP. Paneer sample and gallery. |
 | images/biryani* | Unsplash, [photo-1642821373181-696a54913e93](https://images.unsplash.com/photo-1642821373181-696a54913e93) | [Unsplash License](https://unsplash.com/license) | Responsive WebP. Rice sample and gallery. |
 | images/v4/* and earlier concept imagery | Generated for earlier editions of this repository, [original inventory](v4-food-assets.md) | Existing project concept art | WebP. Overhead plate layers and selected detail/gallery views. Legacy frame sequence is unused. |
-| images/mascot/* | Reference-based illustrated host supplied with V4, [intake notes](puppet-rig.md) | Inherited project assets; no separate third-party model or transferable character licence supplied | WebP expression and gaze layers, public host and calibration fallback. |
 | Original 3D brassware, photographic relief, lotus mark | Created in this feature branch | Project-authored geometry and line art | Three.js, SVG and favicon. No third-party GLB or HDRI. |
 | Cormorant Garamond and Manrope | [Cormorant Garamond](https://fontsource.org/fonts/cormorant-garamond), [Manrope](https://fontsource.org/fonts/manrope) | SIL Open Font License, bundled under licenses/ | Latin variable WOFF2, local editorial headings and interface. |
 | Interface icons | [Phosphor](https://phosphoricons.com/) and [Lucide](https://lucide.dev/license) | MIT and ISC respectively | SVG components from the installed packages. |
+
+## Original dimensions and restaurant approval
+
+Dimensions below describe the original source when available. Pixel measurements of earlier derivatives are identified separately. A source licence and approval to present an image as a photograph of this restaurant are separate records. For every family below, the restaurant owner’s approval is **unconfirmed**. The images are published as illustrative assets for an independent concept.
+
+| Family | Original dimensions (width × height, px) | Attribution or measurement record |
+| --- | --- | --- |
+| V5 thali cover | 1536 × 1024 | Measured project-generated PNG, exported to the desktop and mobile WebP crops above. |
+| V5 dining table | 1536 × 1024 | Measured project-generated PNG. The depicted room and dishes are a concept. |
+| Editorial masala dosa | 1599 × 1200 | Original JPEG by Wischmann, documented in the linked Commons file history. |
+| Editorial vegetarian thali | 2854 × 2592 | Original JPEG by PrashuKalyan, documented in the linked Commons file history. |
+| Unsplash sharing thali | 6000 × 4000 | Creator name unavailable in the source metadata reviewed. Source photo ID is retained above. [Original metadata](https://images.unsplash.com/photo-1546833999-b9f581a1996d?fm=json) |
+| Unsplash idli | 4412 × 2612 | Original metadata credits Prabhakaran Sambandam. [Original metadata](https://images.unsplash.com/photo-1630383249896-424e482df921?fm=json) |
+| Unsplash paneer | 3648 × 5472 | Creator name unavailable in the source metadata reviewed. Source photo ID is retained above. [Original metadata](https://images.unsplash.com/photo-1631452180519-c014fe946bc7?fm=json) |
+| Unsplash biryani | 6720 × 4480 | Original metadata credits Anil Sharma. [Original metadata](https://images.unsplash.com/photo-1642821373181-696a54913e93?fm=json) |
+| Inherited concept food art | Original generation dimensions unavailable | Largest retained thali concept export is 1440 × 1080. Dosa concept export is 900 × 675. V4 exports range from 256 × 256 material crops to the 1600 × 900 paneer cover. [V4 export inventory](v4-food-assets.md) |
+| Inherited illustrated host | Reference original and generator master dimensions unavailable | Supplied WebP expressions, eyes and pupils measure 384 × 384. The original reference release and rights chain remain outstanding. |
+| Geometry, vector marks, variable fonts and interface icons | Resolution independent | Kept in vector, outline or geometric form. Attribution and software licences are listed above. |
+
+[Source review and owner-asset intake status](v5-business-sources.md)

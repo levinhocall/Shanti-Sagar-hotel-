@@ -1,16 +1,24 @@
-# Cinematic V5 restaurant host
+# Restaurant host calibration
 
-The menu currently presents the supplied illustrated character in a dedicated rail. The repository contains no skinned restaurant host, professionally clothed character mesh, licensed character GLB, or motion clips. The public experience uses the expression portraits and the optional eye layers in `public/images/mascot/`. The local skeletal calibration view is labeled unskinned.
+The repository audit found no chef GLB, glTF, FBX, Blender source, character animation clips, or accompanying commercial character license. The public site ships the menu without a host. The former portrait assets and avatar controls have been removed. The development rig uses original procedural Three.js bones and guides.
 
-## Menu interaction
+## Interaction and alignment
 
-Hover, keyboard focus, or a pause in scrolling selects a visible dish. The controller reads the bounding rectangle of the actual dish and uses its upper edge as a target. The illustrated host turns toward it and acknowledges it with an expression. The menu highlights the selected dish and preserves ordinary activation. The six phases are IDLE, OBSERVING, ANTICIPATING, REACHING, PRESENTING and RETURNING. HOST_TIMING in `src/components/puppet/host-timing.ts` specifies dwell and phase durations. The portrait expresses the reaching phase with gaze and lean. It has no articulated arms.
+Open `/?puppet=rig-test` on localhost to inspect the labeled skeleton. The route owns one calibration stage and suppresses the shared restaurant renderer. Public hosts ignore the query. Reduced motion and unavailable WebGL display a textual calibration status.
 
-The rail keeps the artwork within its own bounds. Touch uses the same viewport dwell cue without a WebGL context. Reduced motion retains an on-demand greeting. Scroll, filtering, dialog opening, loss of visibility and unmount cancel pending movement. The host loads facial variants on demand.
+| State | Behavior |
+| --- | --- |
+| IDLE | Rest with a gentle breathing cycle sampled at 8 Hz. |
+| OBSERVING | Turn the gaze toward the dish selected by pointer, touch, focus or viewport dwell. |
+| TRACKING | Move the body nearer the target and follow the current DOM position. |
+| ANTICIPATING | Lift the hand during the remainder of the configurable 650 ms dwell. |
+| REACHING | Extend the index finger along an eased arc, with shoulder, elbow, wrist and finger articulation. |
+| PRESENTING | Hold the pose. Highlight a dish only after the projected fingertip reaches its visible bounds within four CSS pixels. |
+| RETURNING | Blend the arms, head and gaze back to rest. |
 
-## Skeletal calibration
+The director measures the selected button, intersects it with the viewport, sticky header and its clipping ancestors, and maps the resulting contact point through an orthographic camera. It chooses the arm on the target side, clamps the body away from screen edges and preserves segment lengths outside the reachable envelope. Horizontal carousel motion and vertical scrolling release the current reach. When scrolling settles, the director prioritizes the focused visible dish and then chooses the visible target closest to the viewport center. It preserves native activation, keyboard focus and touch scrolling. Opening a modal hides and pauses the rig. Unmounting removes all observers, listeners, timers and target highlights.
 
-On localhost, open `/?puppet=rig-test` to exercise the technical armature. An orthographic camera maps actual DOM viewport coordinates into the arm's bend plane. A two-link shoulder and elbow solution preserves segment lengths and clamps unreachable targets. Wrist roll aligns the articulated fingers to the target. Before contact feedback, the renderer projects the index fingertip through the camera and checks its distance to the latest DOM bounds. No contact triggers a click or changes focus. The calibration renderer runs on demand and yields to active dialogs and the table viewer.
+`src/components/puppet/host-timing.ts` specifies observation, tracking, dwell, reach, presentation, return and scroll-settle durations. Integrated pose testing covers DOM targeting, native activation, interrupted gestures and the projected index endpoint.
 
 ## Asset handoff
 

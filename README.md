@@ -1,8 +1,8 @@
-# Shanti Sagar Pure Veg · Cinematic V5
+# Shanti Sagar Pure Veg · Immersive 3D preview
 
-An independent restaurant website concept for Shanti Sagar Pure Veg on Camp Road in Ulhasnagar. The Art of Indian Dining pairs a photographic thali cover with a native-scroll culinary sequence, a dish inspector and an interactive brassware study.
+A commercially oriented preview for Shanti Sagar Pure Veg on Camp Road, Ulhasnagar. One scroll-responsive 3D setting serves the cover, exploded thali, signature dishes and dining room. The page also provides photographic fallbacks, verified business links and native menu controls.
 
-[Existing Cloudflare Worker](https://shanti-sagar-hotel.meetatiwari47.workers.dev) · [Implementation and audit](docs/CINEMATIC-V5.md) · [Asset manifest](docs/v5-assets.md) · [Business sources](docs/v5-business-sources.md) · [Browser evidence](docs/v5-qa/)
+[Immersive implementation](docs/IMMERSIVE-3D.md) · [Existing Cloudflare Worker](https://shanti-sagar-hotel.meetatiwari47.workers.dev) · [Asset manifest](docs/v5-assets.md) · [Business sources](docs/v5-business-sources.md)
 
 ## Local development and verification
 
@@ -26,7 +26,7 @@ The production build writes static HTML, responsive art, locally served fonts an
 - `src/hooks/` coordinates native scroll effects, rendering tiers and browser history.
 - `src/styles/` contains design tokens and section styles. The conveyor UI lives in `components/ui/`.
 - `public/licenses/` contains public image credits and font licences. The hero and dining-table photographs are generated concept artwork. Restaurant listings supply the business facts. The menu examples carry no official recipes or prices.
-- The public character uses the existing illustrations. The [rig guide](docs/puppet-rig.md) documents the licensed model dependency, validator and local calibration workflow.
+- The chef is available for local rig calibration pending a licensed character asset. The [rig guide](docs/puppet-rig.md) documents the licensed model dependency, validator and local calibration workflow.
 
 ## Production
 

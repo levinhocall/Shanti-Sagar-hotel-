@@ -16,7 +16,7 @@ async function mobileSwipe(page: Page, distance: number, point?: { x: number; y:
   } finally { await session.detach() }
 }
 
-test('the art of the plate scrolls through in both directions without pinning or GPU assets', async ({ page, isMobile, browserName }) => {
+test('the art of the plate keeps native scrolling reversible', async ({ page, isMobile, browserName }) => {
   const frames: string[] = []
   page.on('request', request => { if (request.url().includes('/paneer-frames/')) frames.push(request.url()) })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -48,9 +48,7 @@ test('the art of the plate scrolls through in both directions without pinning or
 test('vertical touch gestures on the 3D table continue scrolling the page', async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || !isMobile, 'Uses Chromium touch input on the Pixel 7 profile.')
   await page.goto('/#experience')
-  await page.getByRole('button', { name: 'Explore in 3D' }).click()
-  const stage = page.locator('.sculpture-stage')
-  await expect(stage).toHaveAttribute('data-render-ready', 'true', { timeout: 15_000 })
+  const stage = page.locator('[data-immersive="dining"]')
   await stage.evaluate(element => {
     window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - 150, behavior: 'instant' })
   })
