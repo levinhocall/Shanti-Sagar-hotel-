@@ -24,7 +24,7 @@ The Zomato evidence includes indexed snapshots. Direct retrieval of the order pa
 
 | Public destination | Evidence retrieved | Use in the concept |
 | --- | --- | --- |
-| Google Maps | Reviewed the name-and-address search. The search tool could not retrieve the Maps page. Place ID, profile ownership, photo authorship and a direct restaurant gallery licence remain unverified. | Link the name-and-address search, directions and on-demand Google embed. Map photography remains on Google's service. |
+| Google Maps | Reviewed the name-and-address search. The search tool could not retrieve the Maps page. A direct request returned HTTP 429. Place ID, profile ownership, photo authorship and a direct restaurant gallery licence remain unverified. | Link the name-and-address search, directions and on-demand Google embed. Map photography remains on Google's service. |
 | Zomato | An indexed order-menu result at this location names Masala Dosa, Idli Sandwitch and Paneer Biryani. Listings can change. The result supports names and cuisine families only. | Keep the dish explorer clearly labeled as a sample. Link to the original ordering page for current dishes and prices. |
 | District | The matching restaurant listing includes a six-page food menu and guest review imagery. The evidence supplied no licence to republish those scans or photographs on a commercial website. | Provide the District link. Leave its images with their publisher. |
 | Swiggy | An indexed Ulhasnagar listing names Shanti Sagar Pure Veg Restaurant at shops 1–4, Maharishi Apartment. | Secondary menu research only. Retain the pre-existing Zomato order destination. |
