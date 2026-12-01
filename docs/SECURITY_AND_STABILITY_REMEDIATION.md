@@ -2,7 +2,7 @@
 
 - Baseline: `main @ e5d0fdd5965b2491c9082725462fa6ebf32f2706`
 - Branch: `remediation/security-stability`
-- Verification policy: no test result is claimed without a real run. The `V3 Quality Gate` workflow (typecheck, ESLint, build, `wrangler deploy --dry-run`, Playwright production suite) validates the pull request from this branch.
+- Verification policy: no test result is claimed without a real run. The `V3 Quality Gate` workflow (typecheck, ESLint, build, `wrangler deploy --dry-run`, Playwright production suite) validates this pull request.
 
 ## P1 — lockfile repair workflow pushed straight to main
 
@@ -21,7 +21,7 @@
 ## P1 — no security headers on either host
 
 - **Finding:** neither Workers static assets nor `vercel.json` served CSP, HSTS, frame protection or Permissions-Policy.
-- **Fix:** `public/_headers` (Workers) + `vercel.json` headers: CSP, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS `max-age=31536000; includeSubDomains` (no preload), `Permissions-Policy` (camera/microphone/geolocation/payment/usb denied), cache rules (`/assets/*` immutable, HTML revalidated).
+- **Fix:** `public/_headers` (Workers) + `vercel.json` headers: CSP, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS `max-age=31536000; includeSubDomains` (no preload, no subdomain claim), `Permissions-Policy` (camera/microphone/geolocation/payment/usb denied), cache rules (`/assets/*` immutable, HTML revalidated).
 - **CSP is strictly `'self'`** because fonts (`@fontsource-variable/manrope`) and icons (`@phosphor-icons/react`) are bundled and all imagery is self-hosted. Documented exceptions: `style-src 'unsafe-inline'` (motion/react inline style attributes), `img-src data:`.
 - **Status:** FIXED BUT NOT VERIFIED (needs a deployed preview to confirm actual headers).
 
@@ -55,5 +55,5 @@
 
 ## Remaining risks
 
-- `lucide-react@1.74.0` / `motion@^14.14.0`: consistent in `package-lock.json` (resolved + integrity recorded); `npm ci` was not executable in this session — the CI run on the PR is the verification point.
+- `lucide-react@1.74.0` / `motion@^14.14.0`: consistent in `package-lock.json` (resolved + integrity recorded); `npm ci` was not executable in this session — the CI run on this PR is the verification point.
 - Deployed-header verification requires the next Cloudflare/Vercel preview deploy.

@@ -1,6 +1,6 @@
 # Implementation Progress — Shanti Sagar Pure Veg (Master Spec Execution)
 
-- Session: 2026-11-30 → 2026-12-01 (Z.ai web · GitHub integration)
+- Session: 2026-11-30 (Z.ai web · GitHub integration)
 - Baseline: `main @ e5d0fdd5965b2491c9082725462fa6ebf32f2706` ("Keep gallery hooks in a consistent order")
 - Working branch: `remediation/security-stability`
 - Delivery mechanism: this repository (attachment/ZIP export unavailable in session; per master-spec fallback)
@@ -10,16 +10,9 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 0 Audit | Structure, workflows, deps, Phase-2 target files, packaging script | FIXED AND VERIFIED (findings logged) |
-| 1 Security | PR-based lockfile repair; CI concurrency + SHA-pinned actions; Dependabot; CSP/HSTS/frame headers on Workers + Vercel | FIXED BUT NOT VERIFIED (CI on the PR) |
-| 2 Stability | `use-explorer.ts` async-close guard + no history stacking; `ExplorerDialog` typed large path; `ThreeCanvas` texture config out of render | COMMITTED @ c158a7ed — verification via CI |
-| 15 Packaging | `package-demo.py`: in-repo output dir, unique names, `--force`, excludes, integrity checks | COMMITTED @ a711268 — not yet executed |
-
-## Commit trail on this branch
-
-1. `c158a7ed` — Phase 2 stability (three Phase-2 target files).
-2. `a711268` — Phase 1/15 config: `_headers`, vercel.json, Dependabot, packaging script, .gitignore.
-3. (this commit) — docs + script cleanup.
-4. Pending: SHA-pinned CI workflows (`.github/workflows/*`) — may require the app's Workflows scope.
+| 1 Security | PR-based lockfile repair; CI concurrency + SHA-pinned actions; Dependabot; CSP/HSTS/frame headers on Workers + Vercel | FIXED BUT NOT VERIFIED (CI on this PR) |
+| 2 Stability | `use-explorer.ts` async-close guard + no history stacking; `ExplorerDialog` typed large path; `ThreeCanvas` texture config out of render | FIXED BUT NOT VERIFIED (CI on this PR) |
+| 15 Packaging | `package-demo.py`: in-repo output dir, unique names, `--force`, excludes, integrity checks | FIXED BUT NOT VERIFIED |
 
 ## Findings log (verified this session)
 
@@ -35,7 +28,7 @@
 ## Blockers (documented, not hidden)
 
 - **Live-site inspection, screenshots:** no browser/HTTP tool in this session. BLOCKED.
-- **npm/python/Playwright execution:** no shell — verification delegated to the `V3 Quality Gate` workflow (typecheck, ESLint, production build, `wrangler deploy --dry-run`, Playwright production suite on Chromium + WebKit), which runs on the pull request from this branch.
+- **npm/python/Playwright execution:** no shell — verification delegated to the `V3 Quality Gate` workflow, which runs typecheck, ESLint, production build, `wrangler deploy --dry-run` and the Playwright production suite (Chromium + WebKit) on this pull request.
 - **Realistic GLB chef rig (Phase 7):** no 3D/Blender tooling in this session. BLOCKED — procedural Three.js character path is the documented alternative; nothing is published as "photorealistic" without real assets.
 - **ZIP attachments:** unsupported here; repository + PR links are the delivery.
 
