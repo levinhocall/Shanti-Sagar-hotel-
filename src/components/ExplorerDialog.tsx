@@ -101,7 +101,7 @@ function GalleryDetail({ id, onClose, onChange }: { id: string; onClose: () => v
     }}>
       <div className="dialog-top"><h2 id="explorer-title">Food photography</h2><button autoFocus className="icon-button" aria-label="Close gallery" onClick={onClose}><X size={22} aria-hidden /></button></div>
       <motion.figure key={id} initial={reduced ? false : { opacity: .45 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .25 }}>
-        <FoodImage src={item.large ?? item.src.replace('.webp', '-900.webp')} alt={item.caption} />
+        <FoodImage src={item.large ?? item.src} alt={item.caption} />
         <figcaption>{item.title} <span>· {item.conceptOnly ? "AI concept image" : "Illustrative photography"}</span></figcaption>
       </motion.figure>
       <div className="gallery-controls">
