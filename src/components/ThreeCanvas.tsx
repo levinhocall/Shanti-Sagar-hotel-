@@ -133,10 +133,21 @@ export default function ThreeCanvas({ angle, light, hotspot, onSelect, onFailure
   const dragging = useRef(false);
   const lightStyle = LIGHTS[light];
   const [compact] = useState(() => matchMedia('(pointer: coarse)').matches);
+  const gl = useThree(state => state.gl);
   const texture = useMemo(() => surfaceTexture(96), []);
   const foodMaps = useLoader(TextureLoader, textureFiles);
   const foodSurface = useMemo(servingSurface, []);
-  foodMaps.forEach(map => { map.colorSpace = SRGBColorSpace; map.anisotropy = compact ? 1 : 4; });
+  // Texture configuration runs in an effect — never during render — so an
+  // interrupted render cannot leave half-configured GPU state behind.
+  useEffect(() => {
+    const maxAnisotropy = gl.capabilities.getMaxAnisotropy();
+    const limit = compact ? 1 : Math.min(4, maxAnisotropy);
+    for (const map of foodMaps) {
+      map.colorSpace = SRGBColorSpace;
+      map.anisotropy = limit;
+      map.needsUpdate = true;
+    }
+  }, [foodMaps, compact, gl]);
   useEffect(() => () => foodSurface.dispose(), [foodSurface]);
   useEffect(() => () => texture.dispose(), [texture]);
 

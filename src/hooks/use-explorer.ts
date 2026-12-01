@@ -13,8 +13,16 @@ export function useExplorer() {
   const trigger = useRef<HTMLElement | null>(null)
   const scroll = useRef(0)
   const restoreFrame = useRef<number | null>(null)
+  // history.back() is asynchronous: while it is in flight the panel is still
+  // mounted and every close trigger (Escape, backdrop, close buttons, Android
+  // back) must be ignored until popstate settles. Without this guard a second
+  // close call pops one history entry too many — the stuck-history trap.
+  const closing = useRef(false)
   useEffect(() => {
-    const onPop = () => setPanel(readPanel())
+    const onPop = () => {
+      closing.current = false
+      setPanel(readPanel())
+    }
     window.addEventListener('popstate', onPop)
     window.addEventListener('hashchange', onPop)
     return () => {
@@ -24,20 +32,36 @@ export function useExplorer() {
     }
   }, [])
   const open = useCallback((next: Panel, element: HTMLElement) => {
+    closing.current = false
     trigger.current = element; scroll.current = window.scrollY
     const url = new URL(location.href)
     url.searchParams.delete('dish'); url.searchParams.delete('gallery'); url.searchParams.set(next.kind, next.id)
-    history.pushState({ ...history.state, shantiPanel: true }, '', url)
+    // Only the first open pushes a history entry. Switching panels (or
+    // reopening while an entry already exists) replaces it, so Back/Forward
+    // and Android back never walk through stacked panel entries.
+    if (panel !== null) {
+      history.replaceState(history.state, '', url)
+    } else if (history.state?.shantiPanel) {
+      history.replaceState({ ...history.state, shantiPanel: true }, '', url)
+    } else {
+      history.pushState({ ...history.state, shantiPanel: true }, '', url)
+    }
     setPanel(next)
-  }, [])
+  }, [panel])
   const close = useCallback(() => {
-    if (history.state?.shantiPanel) { history.back(); return }
+    if (closing.current) return
     const url = new URL(location.href)
     url.searchParams.delete('dish'); url.searchParams.delete('gallery')
     if (url.hash.startsWith('#dish-')) url.hash = 'menu'
+    if (history.state?.shantiPanel) {
+      closing.current = true
+      history.back()
+      return
+    }
     history.replaceState(history.state, '', url); setPanel(null)
   }, [])
   const change = useCallback((next: Panel) => {
+    closing.current = false
     const url = new URL(location.href); url.searchParams.delete('dish'); url.searchParams.delete('gallery'); url.searchParams.set(next.kind, next.id)
     history.replaceState(history.state, '', url); setPanel(next)
   }, [])
