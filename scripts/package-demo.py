@@ -65,7 +65,7 @@ def main() -> None:
 
     dist = REPO / 'dist'
     assert (dist / 'index.html').is_file(), 'Run npm run build first'
-    for asset in re.findall(r'(?:src|href)="(/\[^"]+)"'.replace('\\[', '['), (dist / 'index.html').read_text()):
+    for asset in re.findall(r'(?:src|href)="(/[^"]+)"', (dist / 'index.html').read_text()):
         assert (dist / asset.lstrip('/')).is_file(), f'Missing production asset: {asset}'
     deploy_archive = destination(output, 'shanti-sagar-deploy', args.force)
     with ZipFile(deploy_archive, 'w', ZIP_DEFLATED) as archive:
