@@ -1,9 +1,8 @@
 import {
-  ACESFilmicToneMapping, AmbientLight, DirectionalLight, Group, HemisphereLight,
+  ACESFilmicToneMapping, AmbientLight, DataTexture, DirectionalLight, EquirectangularReflectionMapping, FloatType, Group, HemisphereLight,
   MathUtils, Mesh, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene,
-  ShadowMaterial, WebGLRenderer,
+  RGBAFormat, ShadowMaterial, WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { RenderQuality } from '../hooks/use-render-quality';
 import { createImmersiveObjects } from './ImmersiveObjects';
 
@@ -17,24 +16,53 @@ const presets = {
 type RenderTier = keyof typeof presets;
 type Stage = { element: HTMLElement; rect: DOMRect; clip: { x: number; y: number; w: number; h: number } };
 
+// Two photographic strip lights and a warm broad key reflected in dark wood.
+function studioReflection() {
+  const width = 128, height = 64;
+  const pixels = new Float32Array(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    const u = (i % width + .5) / width;
+    const v = (Math.floor(i/width) + .5) / height;
+    const strip = (x: number, y: number, w: number, h: number) =>
+      Math.exp(-Math.pow((u-x)/w, 4)-Math.pow((v-y)/h, 4));
+    const key = strip(.28,.72,.09,.1);
+    const rim = strip(.72,.6,.021,.16);
+    const fill = strip(.94,.67,.047,.06);
+    const ambient = .025 + .08 * Math.max(0, v);
+    pixels.set([
+      ambient + key*4.5 + rim*3.7 + fill*1.75,
+      ambient*.79 + key*3.5 + rim*2.1 + fill*1.7,
+      ambient*.67 + key*2.55 + rim*1.09 + fill*1.5, 1,
+    ], i*4);
+  }
+  const texture = new DataTexture(pixels,width,height,RGBAFormat,FloatType);
+  texture.mapping = EquirectangularReflectionMapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<RenderQuality, 'fallback'>) {
-  const preset = presets[quality];
   const canvas = document.createElement('canvas');
   const options: WebGLContextAttributes = { alpha: true, antialias: quality === 'ultra' || quality === 'high',
     depth: true, stencil: false, premultipliedAlpha: true, powerPreference: quality === 'ultra' ? 'high-performance' : 'low-power' };
   const context = canvas.getContext('webgl2', options);
   if (!context) { host.dataset.state = 'fallback'; return () => {}; }
+  const debug = context.getExtension('WEBGL_debug_renderer_info');
+  const device = debug ? String(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : '';
+  const software = /swiftshader|llvmpipe|software rasterizer/i.test(device);
+  const tier: RenderTier = software ? 'low' : quality;
+  const preset = presets[tier];
   const renderer = new WebGLRenderer({ ...options, canvas, context });
   renderer.setClearColor(0,0);
   renderer.autoClear = false;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = preset.shadow > 0;
   host.appendChild(canvas);
   const scene = new Scene();
   const camera = new PerspectiveCamera(43,1,.1,35);
-  const light = new DirectionalLight('#ffdbb0',2.35);
-  light.position.set(-2.5,4.5,3);
+  const light = new DirectionalLight('#ffdfba',2.28);
+  light.position.set(-2.4,4.4,-.7);
   light.castShadow = preset.shadow > 0;
   if (preset.shadow) light.shadow.mapSize.set(preset.shadow,preset.shadow);
   light.shadow.bias = -.001;
@@ -42,27 +70,26 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
   light.shadow.camera.right = 2.6;
   light.shadow.camera.top = 2.6;
   light.shadow.camera.bottom = -2.6;
-  const rim = new DirectionalLight('#ffd8a4',1.4);
+  const rim = new DirectionalLight('#ffd8a4',.72);
   rim.position.set(2.8,2,-3);
-  scene.add(light,rim,new AmbientLight('#f5dfc9',.42),new HemisphereLight('#ffecd8','#7e5035',1.3));
-  const studio = new RoomEnvironment();
+  scene.add(light,rim,new AmbientLight('#f5dfc9',.23),new HemisphereLight('#ffecd8','#7e5035',.72));
+  const studio = studioReflection();
   const environment = () => {
     const pmrem = new PMREMGenerator(renderer);
-    try { return pmrem.fromScene(studio,.035); } finally { pmrem.dispose(); }
+    try { return pmrem.fromEquirectangular(studio); } finally { pmrem.dispose(); }
   };
   let env = environment();
   scene.environment = env.texture;
-  scene.environmentIntensity = .94;
+  scene.environmentIntensity = .86;
 
   const shadowFloor = new Mesh(new PlaneGeometry(16,16),new ShadowMaterial({ opacity: .33 }));
   shadowFloor.rotation.x = -Math.PI/2;
   shadowFloor.position.y = -.023;
   shadowFloor.receiveShadow = true;
   const base = new Group();
-  const objects = createImmersiveObjects(renderer);
+  const objects = createImmersiveObjects(renderer, schedule);
   base.add(objects.group);
   scene.add(base,shadowFloor);
-  const tier: RenderTier = quality;
   let dpr = Math.min(devicePixelRatio,preset.dpr);
   let width = 0, height = 0, frame = 0, lastFrame = 0, animatedTime = 0;
   let disposed = false, lost = false, dirty = true, needsScan = true;
@@ -114,12 +141,13 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
     const elapsed = Math.min(now-(previousTime || now),100);
     if (!dirty && now-lastFrame < 1000/preset.fps-1) { schedule(); return; }
     if (dirty) layout();
+    if (document.querySelector("dialog[open]")) { previousTime = 0; return; }
     clearFrame();
     if (!visible.length) { host.dataset.state = 'offscreen'; previousTime=0; return; }
     animatedTime += elapsed/1000;
     previousTime = lastFrame = now;
-    currentX = MathUtils.damp(currentX,pointerX,4,elapsed/1000);
-    currentY = MathUtils.damp(currentY,pointerY,4,elapsed/1000);
+    currentX = tier === 'low' ? pointerX : MathUtils.damp(currentX,pointerX,4,elapsed/1000);
+    currentY = tier === 'low' ? pointerY : MathUtils.damp(currentY,pointerY,4,elapsed/1000);
     renderer.setScissorTest(true);
     let dominant = visible[0], triangles=0, calls=0;
     try {
@@ -134,7 +162,7 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
         objects.update(kind,progress,animatedTime,dish);
         const ratio = rect.width/rect.height;
         const isHero = kind==='hero';
-        const distance = Math.max(1.07, 1.35/ratio) * (isHero ? .97 : 1.04);
+        const distance = Math.max(1.07, 1.35/ratio) * (isHero ? .80 : 1.04);
         const entrance = isHero ? Math.exp(-animatedTime*1.5) : 0;
         camera.aspect=ratio;
         camera.position.set((currentX*.16+entrance*.3+(sweep-.5)*.25)*distance,
@@ -162,7 +190,7 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
     const duration = performance.now()-now;
     slow = duration > 1000/preset.fps*.94 ? slow+1 : Math.max(0,slow-1);
     if (slow>=12 && dpr>.75) { dpr=Math.max(.75,dpr-.2); dirty=true; slow=0; }
-    schedule();
+    if (tier !== 'low') schedule();
   }
 
   function track(event: PointerEvent) {
@@ -206,7 +234,7 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
     if (records.some(record=>record.type==='childList')) needsScan=true;
     invalidate();
   });
-  mutations.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-immersive','data-progress','data-selected-dish','data-dish']});
+  mutations.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-immersive','data-progress','data-selected-dish','data-dish']});
   host.dataset.quality=tier;
   invalidate();
   return () => {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { isLocalPuppetRigTest } from '../src/components/puppet/rig-route';
 import { ARM_LENGTHS, distance, solveArm, viewportToWorld } from '../src/components/puppet/puppet-rig';
 
 test('two-link IK matches reachable fingertips and preserves limb lengths outside reach', () => {
@@ -19,15 +20,14 @@ test('two-link IK matches reachable fingertips and preserves limb lengths outsid
   expect(viewportToWorld({ x: 400, y: 800 }, { width: 400, height: 800 })).toEqual({ x: 200, y: -400 });
 });
 
-test('public menu and production-like hostname expose no avatar or calibration renderer', async ({ page, baseURL }) => {
+test('public menu and production-like hostname expose no avatar or calibration renderer', async ({ page }) => {
+  for (const hostname of ['shanti-sagar-hotel.meetatiwari47.workers.dev', 'shanti-public.test', 'localhost.example']) {
+    expect(isLocalPuppetRigTest({ hostname, search: '?puppet=rig-test' })).toBe(false);
+  }
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
-  const origin = 'http://shanti-public.test';
-  await page.route(origin + '/**', async route => {
-    const url = new URL(route.request().url());
-    await route.fulfill({ response: await route.fetch({ url: new URL(url.pathname + url.search, baseURL).href }) });
-  });
-  await page.goto(origin + '/?puppet=rig-test#menu');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#menu', { waitUntil: 'domcontentloaded' });
   const dish = page.locator('[data-puppet-target="dish"]').first();
   await dish.click();
   await expect(dish).toHaveAttribute('aria-pressed', 'true');
@@ -37,7 +37,7 @@ test('public menu and production-like hostname expose no avatar or calibration r
 
 test('local calibration respects reduced motion and denied WebGL; native navigation remains available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?puppet=rig-test');
+  await page.goto('/?puppet=rig-test', { waitUntil: 'domcontentloaded' });
   const fallback = page.locator('[data-puppet-mode="fallback"]');
   await expect(fallback).toContainText('reduced motion');
   await expect(page.locator('canvas')).toHaveCount(0);
@@ -50,7 +50,7 @@ test('local calibration respects reduced motion and denied WebGL; native navigat
     } as typeof original;
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/?puppet=rig-test');
+  await page.goto('/?puppet=rig-test', { waitUntil: 'domcontentloaded' });
   await expect(fallback).toContainText('3D unavailable');
   await expect(page.locator('canvas')).toHaveCount(0);
 });
@@ -58,10 +58,10 @@ test('local calibration respects reduced motion and denied WebGL; native navigat
 test('local seven-state rig tracks actual dish bounds, touches with its projected fingertip and releases', async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium', 'Calibration uses Chromium software WebGL in CI.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/?puppet=rig-test');
+  await page.goto('/?puppet=rig-test', { waitUntil: 'domcontentloaded' });
   const rig = page.locator('[data-puppet-mode="rig-test"]');
   const canvas = rig.locator('canvas');
-  await expect(canvas).toBeVisible();
+  await expect(canvas).toBeVisible({ timeout: 15000 });
   await expect(page.locator('canvas')).toHaveCount(1);
   await expect(canvas).toHaveCSS('pointer-events', 'none');
   await expect(rig).toHaveAttribute('data-phase', 'IDLE');

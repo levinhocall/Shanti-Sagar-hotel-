@@ -95,7 +95,7 @@ function steamPlume() {
   return { points, material }
 }
 
-export function createImmersiveObjects(renderer: THREE.WebGLRenderer) {
+export function createImmersiveObjects(renderer: THREE.WebGLRenderer, invalidate: () => void) {
   const group = new THREE.Group()
   const platter = new THREE.Group(), dining = new THREE.Group()
   group.add(platter, dining)
@@ -106,7 +106,7 @@ export function createImmersiveObjects(renderer: THREE.WebGLRenderer) {
   const loader = new THREE.TextureLoader()
   const textures: THREE.Texture[] = []
   function foodMap(name: string) {
-    const texture = loader.load('/images/v4/table-' + name + '.webp')
+    const texture = loader.load('/images/v4/table-' + name + '.webp', invalidate)
     texture.colorSpace = THREE.SRGBColorSpace
     texture.anisotropy = compact ? 1 : 4
     textures.push(texture)
@@ -352,7 +352,7 @@ export function createImmersiveObjects(renderer: THREE.WebGLRenderer) {
     plume.points.position.set(selection ? (dish === 'paneer-curry' ? -.24 : 0) : -.8, steamHeight, selection ? .04 : -.6)
     plume.material.uniforms.clock.value=time
   }
-  const releaseSpoon = loadServiceSpoon(platter, renderer)
+  const releaseSpoon = loadServiceSpoon(platter, renderer, invalidate)
   update('hero',0,0,'royal-thali')
   return { group, update, dispose(){
     releaseSpoon()

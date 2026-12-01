@@ -62,7 +62,4 @@ export function PuppetPreview() {
   </div>;
 }
 
-export function isLocalPuppetRigTest() {
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-  return local && new URLSearchParams(window.location.search).get('puppet') === 'rig-test';
-}
+export { isLocalPuppetRigTest } from './rig-route';

@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import transcoder from 'three/examples/jsm/libs/basis/basis_transcoder.js?url';
 import wasm from 'three/examples/jsm/libs/basis/basis_transcoder.wasm?url';
 
-export function loadServiceSpoon(group: Group, renderer: WebGLRenderer) {
+export function loadServiceSpoon(group: Group, renderer: WebGLRenderer, invalidate: () => void) {
   let disposed = false;
   let spoon: Group | undefined;
   let grain: Texture | undefined;
@@ -26,6 +26,7 @@ export function loadServiceSpoon(group: Group, renderer: WebGLRenderer) {
     spoon.position.set(1.29, .16, .4);
     spoon.rotation.y = 2.8;
     group.add(spoon);
+    invalidate();
     const map = await textures.loadAsync('/models/brass-grain.ktx2');
     if (disposed) { map.dispose(); return; }
     grain = map;
@@ -35,6 +36,7 @@ export function loadServiceSpoon(group: Group, renderer: WebGLRenderer) {
         node.material.needsUpdate = true;
       }
     });
+    invalidate();
   }).catch(() => { /* The procedural place setting is independently usable. */ });
   return () => {
     disposed = true;
