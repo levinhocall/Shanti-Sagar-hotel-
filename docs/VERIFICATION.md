@@ -125,3 +125,39 @@ software WebGL) and Android-size Chromium at 360px, 393px and 412px. Verified
 HTTP 200, dish opening, on-screen Back, return focus, gallery navigation, mobile
 menu, and desktop 3D loading. Results are recorded in `PUBLIC-SMOKE-TEST.json`.
 The public homepage HTML byte hash matches the final local production build.
+
+
+## Final re-audit addendum — 2026-12-02 (commit `9c0666c`)
+
+A fresh full-repository read and runtime audit was performed on the delivery
+commit. Six defects were confirmed and fixed, and every gate available on this
+Android/aarch64 host was re-run.
+
+| Area | Finding | Fix |
+| --- | --- | --- |
+| CSP | `@fontsource` inlined a Cyrillic-Ext `data:font/woff2` subset that `font-src 'self'` blocked | Ship only the Latin Manrope `woff2` from `src/assets/fonts/` via `src/styles/fonts.css` |
+| Dialog | Native `<dialog>` could stay `open` because the close depended on `AnimatePresence.onExitComplete` | Effect closes the dialog when the panel clears; exit animation removed |
+| Dialog | `layoutId` measured the card's page position, opening the dialog at `scrollTop` 1,672 px with 2,335 px scroll height | Removed the cross-container layout animation; opens at 0 with 755 px |
+| Dialog | Back/Close scrolled out of reach on short phones | Sticky `.dialog-top` with matching background and radius |
+| Contrast | Pressed "Conveyor view" chip rendered 1.08:1 because an off-screen background transition never completed | Filter chips no longer transition background/colour; pressed state is `#30251e` on `#fff9f0` |
+| Host | Dismissal reset on menu view/filter change | State lifted to `FoodExplorer` |
+| Headers | `usb=()` logged "Unrecognized feature" in older Chromium WebViews | Permissions-Policy trimmed to camera, microphone, geolocation, payment |
+| Chef | No blinking or articulated hands | Added eyelid blinking and four articulated fingers per hand; still procedural |
+
+Gates re-run and passing: TypeScript, ESLint (0 warnings), header drift, strict
+assets, 6/6 Node tests, `npm audit` and `npm audit --omit=dev` (0
+vulnerabilities), demo build, production SEO build. axe-core injected into the
+local production preview reported 0 site violations on the homepage, dish
+dialog, gallery lightbox, mobile navigation and conveyor menu. Runtime checks:
+0 broken images, 0 missing alt, 0 unnamed controls, 0 duplicate IDs, 0 dead
+anchors, 0 horizontal overflow at 384 and 1280 px, 0 console messages.
+
+3D: WebGL2 exists but React Three Fiber's first frame never completed in this
+WebView, so the table correctly fell back to "3D is unavailable" and the hero
+thali stayed hidden behind the photograph. The fallback path is verified; the 3D
+visuals were not observable here and remain covered by CI.
+
+Not executed here: Playwright/Chromium/WebKit (no android/arm64 binaries),
+Lighthouse (no Chrome/CDP), GitHub push/PR and Cloudflare deploy (no
+credentials; Wrangler is unsupported on android/arm64). See
+`/sdcard/Download/DEPLOYMENT_REPORT.md` for the owner steps and rollback.

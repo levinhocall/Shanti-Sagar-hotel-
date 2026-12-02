@@ -47,22 +47,44 @@ Baseline: `6e6faf90f49f28c9ee9f4cc242151831a91f8266`
   `robots.txt` and `sitemap.xml`.
 - Unknown business facts are omitted.
 
+### Final re-audit fixes
+
+- CSP no longer blocks a font: only the Latin Manrope `woff2` is shipped, as a
+  file (`src/styles/fonts.css` + `src/assets/fonts/manrope-latin.woff2`).
+- Dish dialog closes deterministically (effect-driven native `close()`), no
+  longer depends on an exit animation.
+- Removed cross-container `layoutId`, so the dialog no longer opens scrolled
+  past its header or overflows horizontally.
+- Dialog header is sticky, keeping Back/Close reachable on short phones.
+- Filter chips no longer transition background/colour, fixing the pressed
+  "Conveyor view" 1.08:1 contrast failure.
+- Host dismissal persists across menu view/filter changes.
+- Permissions-Policy trimmed to long-standing features.
+- Chef gained blinking eyes and articulated fingers (still procedural).
+- New Playwright regressions for dialog removal and reachable close controls.
+
 ## Verified locally
 
 - TypeScript application and node configs: pass.
-- ESLint on source, scripts, config and tests: pass.
+- ESLint on source, scripts, config and tests: pass, 0 warnings.
 - `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities.
 - Node regression tests: 6/6 pass.
 - Header drift check: pass.
 - Strict asset check: clean.
-- Demo build: pass, `noindex` and `Disallow: /`.
+- Demo build: pass, `noindex` and `Disallow: /`, `release.json` = `9c0666c`.
 - Production-mode build: pass, canonical/OG/Twitter/JSON-LD/sitemap.
+- axe-core (in-app browser): 0 site violations across 5 UI states.
+- Dialog open/close/focus/scroll: pass; console: 0 messages.
 
 ## Not verified here
 
 - Playwright browser and axe suite: Android/aarch64 host, browsers not installed.
+  axe-core was still run by injecting it into the local production preview.
+- Lighthouse: needs Chrome/CDP; no binary here and no CI job yet.
 - GitHub push/PR and required checks: `gh` not authenticated.
 - Cloudflare/Vercel deployment and live headers: owner credentials unavailable.
+- 3D visuals: WebGL2 present but R3F's first frame never completed in this
+  WebView; only the fallback was verified.
 - Realistic GLB chef: no asset or authoring tooling.
 
 ## Next actions
