@@ -1,31 +1,60 @@
 name: Repair npm lockfile
+
+# Manual only. This workflow never pushes to main: it opens a pull request so
+# the normal review, required checks and branch protection still apply.
 on:
   workflow_dispatch:
+
 permissions:
   contents: write
+  pull-requests: write
+
+concurrency:
+  group: repair-lockfile
+  cancel-in-progress: false
+
 jobs:
   repair:
+    # Recursion guard: a bot-authored run cannot trigger another repair run.
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          persist-credentials: true
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '24'
+          node-version: '22'
           cache: npm
       - name: Regenerate lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Validate clean installation
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Commit repaired lockfile to main
+      - name: Open a repair pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet -- package-lock.json; then
             echo "Lockfile already synchronized"
             exit 0
           fi
+          branch="automation/lockfile-sync-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
           git add package-lock.json
-          git commit -m "fix: synchronize npm lockfile for Cloudflare builds"
-          git push origin HEAD:main
+          git commit -m "fix: synchronize npm lockfile"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --set-upstream origin "$branch"
+          existing=$(gh pr list --head "$branch" --state open --json number --jq 'length')
+          if [ "$existing" != "0" ]; then
+            echo "A pull request already exists for $branch"
+            exit 0
+          fi
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "fix: synchronize npm lockfile" \
+            --body "Automated lockfile repair. Review the diff and wait for required checks before merging."

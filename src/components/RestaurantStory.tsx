@@ -4,9 +4,9 @@ import { FoodImage } from './FoodImage';
 
 const lines = ['Good food brings', 'everyone to the table.'];
 const steps = [
-  { title: 'Start with something crisp', content: 'Explore the contrast of crisp dosa, soft idli and warm sambar in our sample menu.', image: 'dosa-900.webp', alt: 'Illustrative photo of idli with sambar and coconut chutney' },
-  { title: 'Make room for something rich', content: 'From paneer curry to fragrant rice, the Food Explorer pairs familiar flavours with a closer look.', image: 'paneer-900.webp', alt: 'Illustrative photo of paneer curry' },
-  { title: 'Pass a plate around', content: 'A thali brings bread, rice and small servings together on one plate.', image: 'feast-900.webp', alt: 'Illustrative photo of a shared thali' },
+  { title: 'Start with something crisp', content: 'Explore the contrast of crisp dosa, soft idli and warm sambar in our sample menu.', image: '/images/dosa-900.webp', alt: 'Illustrative photo of idli with sambar and coconut chutney' },
+  { title: 'Make room for something rich', content: 'From paneer curry to fragrant rice, the Food Explorer pairs familiar flavours with a closer look.', image: '/images/paneer-900.webp', alt: 'Illustrative photo of paneer curry' },
+  { title: 'Pass a plate around', content: 'A thali brings bread, rice and small servings together on one plate.', image: '/images/feast-900.webp', alt: 'Illustrative photo of a shared thali' },
 ];
 
 function StoryPhoto({ step, index, progress }: { step: typeof steps[number]; index: number; progress: MotionValue<number> }) {
@@ -18,7 +18,7 @@ function StoryPhoto({ step, index, progress }: { step: typeof steps[number]; ind
   const scale = useTransform(progress, [0, 1], [1, 1.08]);
   return (
     <motion.div aria-hidden className="story-photo-layer" style={{ opacity, scale }}>
-      <FoodImage src={`/images/${step.image}`} alt="" loading="lazy" decoding="async" />
+      <FoodImage src={step.image} alt="" loading="lazy" decoding="async" />
     </motion.div>
   );
 }
@@ -46,7 +46,7 @@ export function RestaurantStory() {
             {steps.map(step => <motion.article key={step.title} initial={reduced ? false : { y: 16 }}
               whileInView={{ y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: reduced ? 0 : .65 }}>
               <figure className="story-inline-photo">
-                <FoodImage src={`/images/${step.image}`} alt={step.alt} loading="lazy" decoding="async" />
+                <FoodImage src={step.image} alt={step.alt} loading="lazy" decoding="async" />
                 <figcaption>Illustrative food photography</figcaption>
               </figure>
               <div><h3>{step.title}</h3><p>{step.content}</p></div>

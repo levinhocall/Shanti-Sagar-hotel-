@@ -17,7 +17,11 @@ export function GalleryLightbox({ open }: { open: (panel: Panel, trigger: HTMLEl
           <motion.button className="gallery-card" key={item.id} aria-label={`Open gallery: ${item.title}`}
             whileTap={reduced ? undefined : { scale: .985 }}
             onClick={event => open({ kind: 'gallery', id: item.id }, event.currentTarget)}>
-            <FoodImage src={item.large ?? item.src.replace('.webp', '-900.webp')} alt="" loading="lazy" decoding="async" />
+            <FoodImage src={item.image.card}
+              srcSet={`${item.image.card} 480w, ${item.image.large} 900w`}
+              sizes="(max-width: 700px) 100vw, 50vw"
+              width={item.image.width} height={item.image.height}
+              alt="" loading="lazy" decoding="async" />
             <span>{item.title}<ArrowsOut size={20} aria-hidden /></span>
           </motion.button>
         ))}

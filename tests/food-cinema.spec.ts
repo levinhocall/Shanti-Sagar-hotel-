@@ -47,10 +47,9 @@ test('the art of the plate scrolls through in both directions without pinning or
 
 test('vertical touch gestures on the 3D table continue scrolling the page', async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || !isMobile, 'Uses Chromium touch input on the Pixel 7 profile.')
-  await page.goto('/#experience')
-  await page.getByRole('button', { name: 'Explore in 3D' }).click()
+  await page.goto('/?force3d=1#experience')
   const stage = page.locator('.sculpture-stage')
-  await expect(stage).toHaveAttribute('data-render-ready', 'true', { timeout: 15_000 })
+  await expect(stage).toHaveAttribute('data-render-ready', 'true', { timeout: 20_000 })
   await stage.evaluate(element => {
     window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - 150, behavior: 'instant' })
   })

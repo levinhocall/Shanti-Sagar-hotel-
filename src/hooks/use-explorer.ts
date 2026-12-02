@@ -18,9 +18,14 @@ export function useExplorer() {
   // back) must be ignored until popstate settles. Without this guard a second
   // close call pops one history entry too many — the stuck-history trap.
   const closing = useRef(false)
+  const closeTimer = useRef<number | null>(null)
   useEffect(() => {
     const onPop = () => {
       closing.current = false
+      if (closeTimer.current !== null) {
+        window.clearTimeout(closeTimer.current)
+        closeTimer.current = null
+      }
       setPanel(readPanel())
     }
     window.addEventListener('popstate', onPop)
@@ -29,6 +34,7 @@ export function useExplorer() {
       window.removeEventListener('popstate', onPop)
       window.removeEventListener('hashchange', onPop)
       if (restoreFrame.current !== null) cancelAnimationFrame(restoreFrame.current)
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current)
     }
   }, [])
   const open = useCallback((next: Panel, element: HTMLElement) => {
@@ -56,6 +62,15 @@ export function useExplorer() {
     if (history.state?.shantiPanel) {
       closing.current = true
       history.back()
+      // Some WebViews do not deliver popstate for a same-document Back. Without
+      // this fallback `closing` would stay true and every later close trigger
+      // would be ignored, leaving the dialog open.
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current)
+      closeTimer.current = window.setTimeout(() => {
+        closing.current = false
+        setPanel(readPanel())
+        closeTimer.current = null
+      }, 350)
       return
     }
     history.replaceState(history.state, '', url); setPanel(null)

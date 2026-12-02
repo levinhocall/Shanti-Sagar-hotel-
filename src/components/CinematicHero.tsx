@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { ArrowDown, ArrowUpRight, MapPin } from '@phosphor-icons/react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { FoodImage } from './FoodImage';
+import { HeroThali } from './HeroThali';
 
 export function CinematicHero() {
   const hero = useRef<HTMLElement>(null);
@@ -42,6 +43,7 @@ export function CinematicHero() {
             sizes="60vw" alt="Illustrative masala dosa with sambar and chutneys"
             fetchPriority="high" />
         </motion.div>
+        <HeroThali />
         <figcaption>Masala dosa · Illustrative photography</figcaption>
       </figure>
     </section>

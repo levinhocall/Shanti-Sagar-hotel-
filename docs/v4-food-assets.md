@@ -2,14 +2,18 @@
 
 This inventory records original AI concept imagery from the V4 production work. The current hero and dining journal use illustrative photography documented in the [asset credits](ASSET-LICENSES.md). Concept assets depict general vegetarian dishes created for this demo.
 
-| Art direction | Published assets under `public/images/v4` | Website use |
+Most V4 concept stills are no longer referenced by the current interface. They
+were moved to `archive/images/v4/` to keep the deployment small; the table
+textures remain deployed under `public/images/v4/`.
+
+| Art direction | Location | Website use |
 | --- | --- | --- |
-| Royal Paneer | `paneer-wide.webp` (1600 × 900), `paneer-960.webp` (960 × 540), `paneer-mobile.webp` (540 × 960), `paneer-card.webp` (480 × 600) | Concept sources and dish detail gallery |
-| Grand Thali | `thali-960.webp`, `thali-600.webp` | Concept sources and dish detail gallery |
-| Golden Dosa | `dosa-960.webp`, `dosa-600.webp` | Concept sources and dish detail gallery |
-| North Indian feast | `feast-960.webp`, `feast-600.webp` | Concept gallery |
-| Paneer scroll loop source | `paneer-frames/001.webp` through `016.webp` (960 × 540) | Archived exposure layers from a single still |
-| Dining model materials | `table-paneer.webp`, `table-dal.webp`, `table-rice.webp`, `table-naan.webp` (256 × 256) | Crops of an AI-generated food texture atlas applied to 3D serving geometry |
+| Royal Paneer | `archive/images/v4/paneer-wide.webp`, `paneer-960.webp`, `paneer-mobile.webp`, `paneer-card.webp` | Archived concept sources |
+| Grand Thali | `archive/images/v4/thali-960.webp`, `thali-600.webp` | Archived concept sources |
+| Golden Dosa | `archive/images/v4/dosa-960.webp`, `dosa-600.webp` | Archived concept sources |
+| North Indian feast | `archive/images/v4/feast-960.webp`, `feast-600.webp` | Archived concept gallery |
+| Paneer scroll loop source | `archive/images/v4/paneer-frames/001.webp` through `016.webp` (960 × 540) | Archived exposure layers from a single still |
+| Dining model materials | `public/images/v4/table-paneer.webp`, `table-dal.webp`, `table-rice.webp`, `table-naan.webp` (256 × 256) | Crops of an AI-generated food texture atlas applied to 3D serving geometry |
 
 ## Still-image prompts
 

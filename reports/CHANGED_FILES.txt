@@ -1,0 +1,92 @@
+ M .github/workflows/repair-lockfile.yml
+ M .github/workflows/v3-ci.yml
+ M README.md
+R  public/licenses/Cormorant-Garamond-LICENSE.txt -> archive/Cormorant-Garamond-LICENSE.txt
+R  public/images/biryani-480.jpg -> archive/images/biryani-480.jpg
+R  public/images/biryani-900.jpg -> archive/images/biryani-900.jpg
+R  public/images/biryani.jpg -> archive/images/biryani.jpg
+R  public/images/dosa-480.jpg -> archive/images/dosa-480.jpg
+R  public/images/dosa-900.jpg -> archive/images/dosa-900.jpg
+R  public/images/dosa.jpg -> archive/images/dosa.jpg
+R  public/images/feast-1800.webp -> archive/images/feast-1800.webp
+R  public/images/feast-480.jpg -> archive/images/feast-480.jpg
+R  public/images/feast-900.jpg -> archive/images/feast-900.jpg
+R  public/images/feast.jpg -> archive/images/feast.jpg
+R  public/images/masala-dosa-concept-480.webp -> archive/images/masala-dosa-concept-480.webp
+R  public/images/paneer-480.jpg -> archive/images/paneer-480.jpg
+R  public/images/paneer-900.jpg -> archive/images/paneer-900.jpg
+R  public/images/paneer.jpg -> archive/images/paneer.jpg
+R  public/images/thali-concept-1440.webp -> archive/images/thali-concept-1440.webp
+R  public/images/thali-concept-480.webp -> archive/images/thali-concept-480.webp
+R  public/images/thali-concept-900.webp -> archive/images/thali-concept-900.webp
+R  public/images/v4/dosa-600.webp -> archive/images/v4/dosa-600.webp
+R  public/images/v4/dosa-960.webp -> archive/images/v4/dosa-960.webp
+R  public/images/v4/paneer-card.webp -> archive/images/v4/paneer-card.webp
+R  public/images/v4/paneer-frames/001.webp -> archive/images/v4/paneer-frames/001.webp
+R  public/images/v4/paneer-frames/002.webp -> archive/images/v4/paneer-frames/002.webp
+R  public/images/v4/paneer-frames/003.webp -> archive/images/v4/paneer-frames/003.webp
+R  public/images/v4/paneer-frames/004.webp -> archive/images/v4/paneer-frames/004.webp
+R  public/images/v4/paneer-frames/005.webp -> archive/images/v4/paneer-frames/005.webp
+R  public/images/v4/paneer-frames/006.webp -> archive/images/v4/paneer-frames/006.webp
+R  public/images/v4/paneer-frames/007.webp -> archive/images/v4/paneer-frames/007.webp
+R  public/images/v4/paneer-frames/008.webp -> archive/images/v4/paneer-frames/008.webp
+R  public/images/v4/paneer-frames/009.webp -> archive/images/v4/paneer-frames/009.webp
+R  public/images/v4/paneer-frames/010.webp -> archive/images/v4/paneer-frames/010.webp
+R  public/images/v4/paneer-frames/011.webp -> archive/images/v4/paneer-frames/011.webp
+R  public/images/v4/paneer-frames/012.webp -> archive/images/v4/paneer-frames/012.webp
+R  public/images/v4/paneer-frames/013.webp -> archive/images/v4/paneer-frames/013.webp
+R  public/images/v4/paneer-frames/014.webp -> archive/images/v4/paneer-frames/014.webp
+R  public/images/v4/paneer-frames/015.webp -> archive/images/v4/paneer-frames/015.webp
+R  public/images/v4/paneer-frames/016.webp -> archive/images/v4/paneer-frames/016.webp
+R  public/images/v4/paneer-mobile.webp -> archive/images/v4/paneer-mobile.webp
+R  public/images/v4/paneer-wide.webp -> archive/images/v4/paneer-wide.webp
+R  public/images/v4/thali-600.webp -> archive/images/v4/thali-600.webp
+R  public/images/v4/thali-960.webp -> archive/images/v4/thali-960.webp
+ M docs/ASSET-LICENSES.md
+ M docs/IMPLEMENTATION_PROGRESS.md
+ M docs/SECURITY_AND_STABILITY_REMEDIATION.md
+ M docs/VERIFICATION.md
+ M docs/v4-food-assets.md
+ M package-lock.json
+ M package.json
+ M public/_headers
+ M public/images/README.md
+ M scripts/verify-public.mjs
+ M src/components/CinematicHero.tsx
+ M src/components/ExplorerDialog.tsx
+ M src/components/FoodExplorer.tsx
+ M src/components/GalleryLightbox.tsx
+ M src/components/RestaurantStory.tsx
+ M src/components/TableExperience.tsx
+ M src/components/ThreeCanvas.tsx
+ M src/components/mascot/FloatingHost.tsx
+ M src/components/mascot/mascot.css
+ M src/components/mascot/use-mascot-controller.ts
+ M src/data/restaurantData.ts
+ M src/styles/design-tokens.css
+ M src/types.ts
+ M tests/cinematic-v3.spec.ts
+ M tests/food-cinema.spec.ts
+ M tests/mascot.spec.ts
+ M tests/restaurant.spec.ts
+ M vercel.json
+ M vite.config.ts
+?? docs/3D-ARCHITECTURE.md
+?? docs/MASTER_REMEDIATION.md
+?? reports/CHANGED_FILES.txt
+?? reports/DELIVERY_SUMMARY.md
+?? reports/DIFF_STAT.txt
+?? reports/READ_ME_FIRST.txt
+?? reports/Shanti-Sagar-Remediation-Report.docx
+?? reports/VERIFICATION_LOG.md
+?? scripts/generate-headers.mjs
+?? scripts/validate-assets.mjs
+?? security/headers.config.mjs
+?? src/components/HeroThali.tsx
+?? src/components/chef/ChefHost.tsx
+?? src/components/chef/ChefStage.tsx
+?? src/three/ThaliScene.tsx
+?? src/three/quality.ts
+?? tests/node/assets.test.mjs
+?? tests/node/headers.test.mjs
+?? tests/node/workflows.test.mjs

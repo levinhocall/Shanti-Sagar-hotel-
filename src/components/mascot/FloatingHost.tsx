@@ -43,6 +43,7 @@ type Props = {
   active: boolean;
   cue: DishCue;
   onSelectDish?: (id: string) => void;
+  onDismiss?: () => void;
 };
 
 function GestureBadge({ gesture }: { gesture: 'namaste' | DishReaction['gesture'] }) {
@@ -81,9 +82,8 @@ function GestureBadge({ gesture }: { gesture: 'namaste' | DishReaction['gesture'
   );
 }
 
-export function FloatingHost({ active, cue }: Props) {
+export function FloatingHost({ active, cue, onDismiss }: Props) {
   const reduced = useReducedMotion();
-  const [dismissed, setDismissed] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
 
   const reaction = cue.id ? DISH_REACTIONS[cue.id] : undefined;
@@ -107,7 +107,7 @@ export function FloatingHost({ active, cue }: Props) {
       : 'नमस्ते! आज क्या खाने का मन है?';
 
   useEffect(() => {
-    if (!voiceOn || !active || dismissed || reduced || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (!voiceOn || !active || reduced || typeof window === 'undefined' || !('speechSynthesis' in window)) {
       return;
     }
     if (cue.phase !== 'react' || !reaction) return;
@@ -117,7 +117,7 @@ export function FloatingHost({ active, cue }: Props) {
     utterance.rate = 1.02;
     utterance.pitch = 1.05;
     window.speechSynthesis.speak(utterance);
-  }, [voiceOn, active, dismissed, reduced, cue.phase, cue.id, reaction]);
+  }, [voiceOn, active, reduced, cue.phase, cue.id, reaction]);
 
   useEffect(() => {
     return () => {
@@ -127,7 +127,7 @@ export function FloatingHost({ active, cue }: Props) {
     };
   }, []);
 
-  if (reduced || !active || dismissed) return null;
+  if (reduced || !active) return null;
 
   const topPercent = cue.phase === 'idle' ? 72 : Math.round(cue.cardTopRatio * 100);
 
@@ -144,8 +144,10 @@ export function FloatingHost({ active, cue }: Props) {
       }}
       exit={{ opacity: 0, x: 40, scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 180, damping: 22 }}
-      aria-live="polite"
     >
+      {/* A persistent live region outside the animated bubble so screen
+          readers announce new lines without re-announcing the controls. */}
+      <p className="sr-only" aria-live="polite" aria-atomic="true" lang="hi">{speechText}</p>
       <AnimatePresence mode="wait">
         <motion.div
           key={speechText}
@@ -155,7 +157,7 @@ export function FloatingHost({ active, cue }: Props) {
           exit={{ opacity: 0, y: -4, scale: 0.96 }}
           transition={{ duration: 0.2 }}
         >
-          <p>{speechText}</p>
+          <p lang="hi">{speechText}</p>
           <div className="floating-host-controls">
             <button
               type="button"
@@ -174,7 +176,7 @@ export function FloatingHost({ active, cue }: Props) {
               type="button"
               className="floating-host-btn"
               aria-label="Hide floating host"
-              onClick={() => setDismissed(true)}
+              onClick={() => onDismiss?.()}
             >
               <X size={14} aria-hidden />
             </button>

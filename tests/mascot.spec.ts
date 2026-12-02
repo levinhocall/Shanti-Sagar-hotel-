@@ -5,7 +5,7 @@ test('the editorial host notices a dish after scrolling, reacts, and clears when
   page.on('pageerror', error => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const host = page.getByRole('complementary', { name: 'Illustrated host' });
+  const host = page.getByRole('complementary', { name: 'Restaurant host' });
   const mascot = host.getByRole('button', { name: 'Say hello to the mascot' });
   await host.scrollIntoViewIfNeeded();
   await expect(mascot).toHaveAttribute('data-mascot-status', 'ready');
@@ -51,7 +51,7 @@ test('reduced motion keeps the character still and dish opening works on touch o
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#menu');
-  const host = page.getByRole('complementary', { name: 'Illustrated host' });
+  const host = page.getByRole('complementary', { name: 'Restaurant host' });
   const mascot = host.getByRole('button', { name: 'Say hello to the mascot' });
   await host.scrollIntoViewIfNeeded();
   await expect(mascot).toHaveAttribute('data-mascot-status', 'ready');
@@ -84,7 +84,7 @@ test('the legacy public puppet link shows the character without a rig overlay', 
     await route.fulfill({ response: await route.fetch({ url: new URL(url.pathname + url.search, baseURL).href }) });
   });
   await page.goto(`${origin}/?puppet=rig-test`);
-  const mascot = page.getByRole('complementary', { name: 'Illustrated host' }).getByRole('button', { name: 'Say hello to the mascot' });
+  const mascot = page.getByRole('complementary', { name: 'Restaurant host' }).getByRole('button', { name: 'Say hello to the mascot' });
   await mascot.scrollIntoViewIfNeeded();
   await expect(mascot).toHaveAttribute('data-mascot-status', 'ready');
   await expect(page.locator('.puppet-calibration, .puppet-canvas')).toHaveCount(0);

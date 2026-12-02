@@ -11,11 +11,13 @@ They are not photographs of Shanti Sagar or confirmed restaurant menu items.
 - Rice visual: https://images.unsplash.com/photo-1642821373181-696a54913e93
 
 Images were resized locally into 480px and 900px variants. The source IDs remain
-in `src/data.ts`. The id `dosa` is a retained asset identifier; its actual photo
-shows idli and is labeled accordingly in the visible sample menu.
+in `src/data/restaurantData.ts`. The id `dosa` is a retained asset identifier;
+its actual photo shows idli and is labeled accordingly in the visible sample menu.
 
-Manrope and Cormorant Garamond are distributed through Fontsource, with the SIL
-Open Font License copied to `public/licenses/`. Font files are hosted locally.
+Manrope is distributed through Fontsource under the SIL Open Font License copied
+to `public/licenses/Manrope-LICENSE.txt`. The unused Cormorant Garamond license
+was moved to `archive/Cormorant-Garamond-LICENSE.txt` with its archived assets.
+Font files are hosted locally.
 
 The sculpture is original procedural geometry. No downloaded 3D model, paid UI
 kit, or proprietary component is used. Three.js, React Three Fiber, Drei, Motion,
@@ -29,9 +31,11 @@ from the supplied reference video or MotionSites were copied into the project.
 
 ## V3 assets
 
-The `thali-concept-*.webp` and `masala-dosa-concept*.webp` files are responsive
-encodes of AI-generated images made for this demo. The interface labels the
-food imagery and the procedural 3D table as illustrative. V3 uses the bundled
+The `thali-concept-*.webp` and `masala-dosa-concept*.webp` files were responsive
+encodes of AI-generated images made for this demo. They are no longer referenced
+by the current interface and now live under `archive/images/`; only deployed,
+referenced assets remain in `public/images/`. The interface labels the food
+imagery and the procedural 3D table as illustrative. The site uses the bundled
 Manrope variable font under the existing SIL Open Font License. Phosphor icons
 and the existing sample photography retain their respective licenses.
 

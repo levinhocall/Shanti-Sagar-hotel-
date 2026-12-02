@@ -1,18 +1,19 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import type { Panel } from '../hooks/use-explorer';
-import { ArrowCounterClockwise, ArrowClockwise, Cube, Plus } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ArrowClockwise, Plus } from '@phosphor-icons/react';
 import { FOOD_HOTSPOTS, LIGHTS } from '../data/table';
 import type { LightMode, Hotspot } from '../data/table';
+import { useDeviceProfile } from '../three/quality';
 import { FoodImage } from './FoodImage';
 
 const Scene = lazy(() => import('./ThreeCanvas'));
 const dishes = [
-  { id: 'royal-thali', name: 'Sharing thali', image: '/images/editorial/vegetarian-thali-900.webp', alt: 'Illustrative photograph of a vegetarian thali' },
-  { id: 'idli-sambar', name: 'Idli', image: '/images/dosa-900.webp', alt: 'Illustrative photo of idli and sambar' },
-  { id: 'paneer-curry', name: 'Paneer', image: '/images/paneer-900.webp', alt: 'Illustrative photo of paneer curry' },
-  { id: 'vegetable-biryani', name: 'Biryani', image: '/images/biryani-900.webp', alt: 'Illustrative photo of biryani' },
+  { id: 'royal-thali', name: 'Sharing thali', image: '/images/editorial/vegetarian-thali-900.webp', thumb: '/images/editorial/vegetarian-thali-480.webp', alt: 'Illustrative photograph of a vegetarian thali' },
+  { id: 'idli-sambar', name: 'Idli', image: '/images/dosa-900.webp', thumb: '/images/dosa-480.webp', alt: 'Illustrative photo of idli and sambar' },
+  { id: 'paneer-curry', name: 'Paneer', image: '/images/paneer-900.webp', thumb: '/images/paneer-480.webp', alt: 'Illustrative photo of paneer curry' },
+  { id: 'vegetable-biryani', name: 'Biryani', image: '/images/biryani-900.webp', thumb: '/images/biryani-480.webp', alt: 'Illustrative photo of biryani' },
 ];
 
 class SceneBoundary extends Component<{ onFailure: () => void; children: ReactNode }, { failed: boolean }> {
@@ -28,6 +29,9 @@ export function TableExperience({ open }: { open: (panel: Panel, trigger: HTMLEl
   const [angle, setAngle] = useState(0);
   const [light, setLight] = useState<LightMode>('golden');
   const [hotspot, setHotspot] = useState<Hotspot>('paneer');
+  const section = useRef<HTMLElement>(null);
+  const inView = useInView(section, { amount: .2 });
+  const device = useDeviceProfile();
   const reduced = useReducedMotion();
   const offset = useMotionValue(0);
   const photoX = useSpring(offset, { stiffness: 230, damping: 25 });
@@ -41,29 +45,37 @@ export function TableExperience({ open }: { open: (panel: Panel, trigger: HTMLEl
     return () => clearTimeout(timeout);
   }, [mode, fail]);
 
-  function start() {
-    try {
-      const context = document.createElement('canvas').getContext('webgl2', { powerPreference: 'low-power', failIfMajorPerformanceCaveat: false });
-      if (!context) { fail(); return; }
-      context.getExtension('WEBGL_lose_context')?.loseContext();
-      setAngle(0);
-      setDish(0);
-      setMode('loading');
-    } catch { fail(); }
-  }
+  const start = useCallback(() => {
+    if (!device.webgl || device.reducedMotion || device.saveData) return;
+    setAngle(0);
+    setDish(0);
+    setMode('loading');
+  }, [device.webgl, device.reducedMotion, device.saveData]);
+
+  // Integrate the model into the page instead of hiding it behind a separate
+  // viewer. It activates once the section is genuinely in view and the device
+  // can afford it; the photograph remains the fallback and the manual option.
+  useEffect(() => {
+    // Low-tier phones keep the photograph until the visitor explicitly asks
+    // for 3D; balanced and high tiers upgrade automatically in view.
+    if (mode !== 'photo' || !inView || device.tier === 'low' || !device.webgl || device.reducedMotion || device.saveData) return;
+    const timer = window.setTimeout(start, 700);
+    return () => window.clearTimeout(timer);
+  }, [mode, inView, device.tier, device.webgl, device.reducedMotion, device.saveData, start]);
 
   return (
-    <section id="experience" className="section table-section" tabIndex={-1} aria-labelledby="table-heading">
+    <section ref={section} id="experience" className="section table-section" tabIndex={-1} aria-labelledby="table-heading">
       <div className="shell table-grid">
         <div className="table-copy">
           <p className="eyebrow">Interactive dining table</p>
           <h2 id="table-heading">A seat at the table.</h2>
-          <p className="section-description">Explore the still-life photographs with a swipe. A separate illustrated model shows how a thali is arranged.</p>
-          <button className={live ? 'button' : 'button button-primary'} onClick={() => {
-            if (live) { setAngle(0); setMode('photo'); } else start();
-          }}>
-            {live ? 'Return to still life' : <><Cube size={21} aria-hidden /> Explore in 3D</>}
-          </button>
+          <p className="section-description">Swipe the still-life photographs, or let the table model turn in place as you reach this section. Everything remains explorable without 3D.</p>
+          {live && <button className="button" onClick={() => { setAngle(0); setMode('photo'); }}>
+            View photograph
+          </button>}
+          {mode === 'photo' && device.webgl && !device.reducedMotion && !device.saveData && (
+            <button className="text-link table-dish-detail" type="button" onClick={start}>View the 3D table</button>
+          )}
           {mode === 'failed' && <p role="status" className="table-message">3D is unavailable on this browser. You can still explore the food photographs.</p>}
           <div className="table-controls">
             {live && <div role="group" aria-label="Rotate the table" className="rotation-controls">
@@ -107,14 +119,14 @@ export function TableExperience({ open }: { open: (panel: Panel, trigger: HTMLEl
                 style={reduced ? undefined : { x: photoX }} initial={reduced ? false : { opacity: .78 }}
                 animate={{ opacity: 1 }} transition={{ duration: .28 }}>
                 <FoodImage className={`table-still light-${light}`} src={dishes[dish].image}
-                  srcSet={`${dishes[dish].image.replace('-900.webp', '-480.webp')} 480w, ${dishes[dish].image} 900w`}
+                  srcSet={`${dishes[dish].thumb} 480w, ${dishes[dish].image} 900w`}
                   sizes="(max-width: 700px) 95vw, 60vw" alt={dishes[dish].alt} loading="lazy" />
               </motion.div>
             </motion.div>}
             {mode === 'loading' && <div className="scene-loading" role="status">Loading the 3D table…</div>}
             {live && <div className="scene-host">
               <SceneBoundary onFailure={fail}>
-                <Suspense fallback={null}><Scene angle={angle} light={light} hotspot={hotspot} onSelect={setHotspot} onFailure={fail} onReady={ready} /></Suspense>
+                <Suspense fallback={null}><Scene angle={angle} light={light} hotspot={hotspot} quality={device.tier} reduced={Boolean(reduced)} onSelect={setHotspot} onFailure={fail} onReady={ready} /></Suspense>
               </SceneBoundary>
             </div>}
           </div>

@@ -1,0 +1,139 @@
+# Verification log — 2026-12-02
+
+Environment: Android/Termux-style host, Node `v26.13.1`, npm `12.2.3`.
+Repository: `Shanti-Sagar-hotel-`, branch `remediation/master-delivery`,
+baseline `6e6faf90f49f28c9ee9f4cc242151831a91f8266`.
+
+## Commands executed and observed results
+
+### TypeScript
+
+```sh
+node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
+# exit 0
+
+node node_modules/typescript/bin/tsc --noEmit -p tsconfig.node.json
+# exit 0
+```
+
+### ESLint
+
+```sh
+node node_modules/eslint/bin/eslint.js src --max-warnings=0
+# exit 0
+
+node node_modules/eslint/bin/eslint.js scripts vite.config.ts tests --max-warnings=0
+# exit 0
+```
+
+### Dependency audit
+
+```sh
+npm audit
+# found 0 vulnerabilities
+
+npm audit --omit=dev --audit-level=high
+# found 0 vulnerabilities
+```
+
+Resolved versions checked directly:
+
+```text
+wrangler 4.170.0
+cross-spawn 7.1.2
+ws 8.23.1
+```
+
+### Lockfile consistency
+
+```sh
+npm ci --dry-run --ignore-scripts --no-audit --no-fund
+# up to date in 4s
+```
+
+### Node regression tests
+
+```sh
+node --test tests/node
+# tests 6
+# pass 6
+# fail 0
+```
+
+Covered:
+
+- CSP has required directives and an explicit Google Maps `frame-src`.
+- `public/_headers` and `vercel.json` are generated from one config.
+- Every referenced image exists and every deployed image is referenced.
+- Workflow actions are full-SHA pinned.
+- No workflow pushes directly to `main` or persists credentials.
+- The quality workflow is read-only and cancels duplicate runs.
+
+### Security header drift
+
+```sh
+node scripts/generate-headers.mjs --check
+# Security headers are in sync with security/headers.config.mjs
+```
+
+### Asset integrity
+
+```sh
+node scripts/validate-assets.mjs --strict
+# Referenced images: 33
+# Deployed images:   34
+# Asset manifest is clean.
+```
+
+### Demo production build
+
+```sh
+rm -rf dist
+node node_modules/vite/bin/vite.js build
+# ✓ built in 1m 14s
+```
+
+Observed:
+
+- `dist/robots.txt` → `User-agent: *` / `Disallow: /`
+- `dist/index.html` → `<meta name="robots" content="noindex,follow" />`
+- No `sitemap.xml` in demo mode.
+- CSS `45.46 kB` / `13.78 kB` gzip.
+- Main bundle `461.90 kB` / `148.64 kB` gzip.
+- Three chunks: `three-core 364.74/98.77`, `three-renderer 332.21/81.23`,
+  `react-three-fiber 136.83/44.91`.
+- Lazy scene chunks: `ThreeCanvas 8.74/3.65`, `ChefStage 6.57/1.92`,
+  `PuppetStage 12.37/5.12`.
+
+### Authorised production-mode build
+
+```sh
+VITE_SITE_MODE=production VITE_SITE_URL=https://shanti-sagar.example \
+  node node_modules/vite/bin/vite.js build --outDir dist-prod
+# ✓ built in 37.98s
+```
+
+Observed:
+
+- `rel="canonical" href="https://shanti-sagar.example/"`
+- Exactly one `og:image`.
+- No `robots` meta.
+- `robots.txt` allows crawling and points to the sitemap.
+- `sitemap.xml` emitted.
+- `Restaurant` JSON-LD with the known address and telephone; no invented hours,
+  prices or ratings.
+
+`dist-prod` was removed after inspection.
+
+## Not executed
+
+| Check | Reason |
+| --- | --- |
+| Playwright browser suite | Android/aarch64 host; browser binaries not installed |
+| axe WCAG checks | Same browser limitation |
+| GitHub push / pull request / required checks | `gh` not authenticated; no token |
+| Cloudflare / Vercel deployment | Owner credentials and authorisation unavailable |
+| Live CSP/HSTS/map verification | Requires a deployment |
+| Realistic rigged GLB chef | No GLB asset or 3D authoring tooling |
+
+These are reported as not executed. No pass result is claimed for them.

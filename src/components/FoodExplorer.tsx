@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { MENU_ITEMS } from '../data/restaurantData';
 import type { Panel } from '../hooks/use-explorer';
 import { FoodImage } from './FoodImage';
-import { InteractiveMascot } from './mascot/InteractiveMascot';
+import { ChefHost } from './chef/ChefHost';
 import { FloatingHost } from './mascot/FloatingHost';
 import { useMascotController } from './mascot/use-mascot-controller';
 import { mascotImage } from './mascot/mascot-expressions';
@@ -23,6 +23,7 @@ const reactions: Record<string, MascotExpression> = {
 export function FoodExplorer({ open, showHost }: Props) {
   const [category, setCategory] = useState('All');
   const [view, setView] = useState<'grid' | 'conveyor'>('grid');
+  const [hostDismissed, setHostDismissed] = useState(false);
   const root = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const inMenu = useInView(root, { amount: 0.15 });
@@ -36,9 +37,9 @@ export function FoodExplorer({ open, showHost }: Props) {
           <div><p className="eyebrow">Food explorer</p><h2 id="menu-heading">What are you craving?</h2></div>
           <p id="sample-menu-note">Browse sample dishes inspired by the cuisines on the restaurant’s public listing. Photography is illustrative.</p>
         </div>
-        {showHost && <aside className="host-wing" aria-label="Illustrated host" data-host-phase={cue.phase}>
-          <div className="host-wing-copy"><p className="eyebrow">Illustrated host</p><h3>Something for every appetite.</h3></div>
-          <InteractiveMascot expression={expression} />
+        {showHost && <aside className="host-wing" aria-label="Restaurant host" data-host-phase={cue.phase}>
+          <div className="host-wing-copy"><p className="eyebrow">Your host</p><h3>Something for every appetite.</h3></div>
+          <ChefHost cue={cue} expression={expression} />
         </aside>}
         <div className="filter-row" aria-label="Filter dishes" role="group">
           {categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)}>{item}</button>)}
@@ -54,7 +55,7 @@ export function FoodExplorer({ open, showHost }: Props) {
             items={dishes.map(dish => ({
               id: dish.id,
               name: dish.name,
-              image: dish.visual?.card ?? dish.image.replace('.webp', '-480.webp'),
+              image: dish.image.card,
               price: '',
               tier: plateTiers[MENU_ITEMS.indexOf(dish) % plateTiers.length],
             }))}
@@ -67,13 +68,11 @@ export function FoodExplorer({ open, showHost }: Props) {
                 initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                 whileHover={reduced ? undefined : { y: -4 }} whileTap={reduced ? undefined : { scale: .98 }}
                 aria-describedby="sample-menu-note" onClick={event => open({ kind: 'dish', id: dish.id }, event.currentTarget)}>
-                <motion.div className="dish-image" layoutId={!reduced ? `dish-image-${dish.id}` : undefined}
-                  transition={{ type: 'spring', stiffness: 240, damping: 31 }}>
-                  <FoodImage src={dish.visual?.card ?? dish.image.replace('.webp', '-480.webp')}
-                    srcSet={dish.visual
-                      ? `${dish.visual.card} 480w, ${dish.visual.large} 900w`
-                      : `${dish.image.replace('.webp', '-480.webp')} 480w, ${dish.image} 900w`}
+                <motion.div className="dish-image">
+                  <FoodImage src={dish.image.card}
+                    srcSet={`${dish.image.card} 480w, ${dish.image.large} 900w`}
                     sizes="(max-width: 700px) 65vw, (max-width: 1200px) 45vw, 620px"
+                    width={dish.image.width} height={dish.image.height}
                     alt="" loading="lazy" decoding="async" />
                   {cue.phase === 'react' && cue.id === dish.id && (
                     <>
@@ -90,8 +89,8 @@ export function FoodExplorer({ open, showHost }: Props) {
         </div>}
       </div>
       <AnimatePresence>
-        {showHost && view === 'grid' && inMenu && !reduced && (
-          <FloatingHost active={inMenu} cue={cue} />
+        {showHost && view === 'grid' && inMenu && !reduced && !hostDismissed && (
+          <FloatingHost active={inMenu} cue={cue} onDismiss={() => setHostDismissed(true)} />
         )}
       </AnimatePresence>
     </section>

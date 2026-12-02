@@ -49,9 +49,9 @@ test('no WebGL keeps the photo and controls usable', async ({ page }) => {
     } as typeof getContext;
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Explore in 3D' }).click()
-  await expect(page.getByRole('status')).toContainText('3D is unavailable')
+  await page.getByRole('heading', { name: /A seat at the table/ }).scrollIntoViewIfNeeded()
   await expect(page.locator('.scene-host canvas')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'View the 3D table' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Paneer', exact: true }).click()
   const table = page.getByRole('region', { name: 'A seat at the table.' })
   await expect(table.getByRole('img', { name: 'Illustrative photo of paneer curry' })).toBeVisible()

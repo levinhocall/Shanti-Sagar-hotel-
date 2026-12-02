@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, TouchEvent } from 'react';
 import { ArrowLeft, CaretLeft, CaretRight, X } from '@phosphor-icons/react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { GALLERY_ITEMS, MENU_ITEMS } from '../data/restaurantData';
 import type { DishItem } from '../types';
 import type { Panel } from '../hooks/use-explorer';
@@ -33,6 +33,10 @@ function DishDetail({ dish, onClose, onChange }: { dish: DishItem; onClose: () =
   const reduced = useReducedMotion();
   const [tab, setTab] = useState(0);
   const [image, setImage] = useState(0);
+  // Keep the detail surface mounted while browsing. Resetting local state on a
+  // dish change preserves keyboard focus on the Previous/Next controls instead
+  // of remounting the whole panel and stealing focus through autoFocus.
+  useEffect(() => { setTab(0); setImage(0); }, [dish.id]);
   const move = (step: number) => setImage(index => nextIndex(index, step, dish.gallery.length));
   const swipe = useSwipe(move);
   const dishIndex = MENU_ITEMS.indexOf(dish);
@@ -56,10 +60,10 @@ function DishDetail({ dish, onClose, onChange }: { dish: DishItem; onClose: () =
         <button onClick={onClose} className="icon-button" aria-label="Close dish details"><X size={22} aria-hidden /></button>
       </div>
       <div className="detail-grid">
-        <motion.div className="detail-image" layoutId={reduced ? undefined : `dish-image-${dish.id}`}
-          transition={{ type: 'spring', stiffness: 240, damping: 31 }} {...swipe}>
-          <FoodImage src={dish.gallery[image]} alt={image === 0 && dish.visual ? dish.visual.alt : `${dish.name} visual moodboard, image ${image + 1}. Illustrative food image.`} />
-          {(dish.gallery[image].startsWith('/images/v4/') || dish.gallery[image].includes('-concept')) && <span className="photo-label">AI concept image</span>}
+        <motion.div className="detail-image" {...swipe}>
+          <FoodImage src={dish.gallery[image].src}
+            alt={image === 0 ? dish.image.alt : `${dish.gallery[image].alt}. Illustrative food image ${image + 1} of ${dish.gallery.length}.`} />
+          {dish.gallery[image].conceptOnly && <span className="photo-label">AI concept image</span>}
           <div className="image-controls">
             <button className="icon-button" aria-label="Previous dish image" onClick={() => move(-1)}><CaretLeft aria-hidden /></button>
             <span aria-live="polite">{image + 1} / {dish.gallery.length}</span>
@@ -101,7 +105,7 @@ function GalleryDetail({ id, onClose, onChange }: { id: string; onClose: () => v
     }}>
       <div className="dialog-top"><h2 id="explorer-title">Food photography</h2><button autoFocus className="icon-button" aria-label="Close gallery" onClick={onClose}><X size={22} aria-hidden /></button></div>
       <motion.figure key={id} initial={reduced ? false : { opacity: .45 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .25 }}>
-        <FoodImage src={item.large ?? item.src} alt={item.caption} />
+        <FoodImage src={item.image.large} alt={item.image.alt || item.caption} width={item.image.width} height={item.image.height} />
         <figcaption>{item.title} <span>· {item.conceptOnly ? "AI concept image" : "Illustrative photography"}</span></figcaption>
       </motion.figure>
       <div className="gallery-controls">
@@ -128,6 +132,19 @@ export function ExplorerDialog({ panel, onClose, onChange, onExit }: DialogProps
     }
   }, [active]);
 
+  // Close natively as soon as the panel is cleared. The previous version relied
+  // on AnimatePresence's onExitComplete; when that callback was skipped the
+  // dialog stayed open and the close button, Escape and Back all appeared
+  // broken. Closing here makes every close path deterministic.
+  useEffect(() => {
+    if (active) return;
+    const element = dialog.current;
+    if (!element?.open) return;
+    element.close();
+    setIsOpen(false);
+    onExit();
+  }, [active, onExit]);
+
   const dish = panel?.kind === 'dish' ? MENU_ITEMS.find(item => item.id === panel.id) : undefined;
   return (
     <dialog ref={dialog} className="explorer-dialog" aria-labelledby="explorer-title" onCancel={event => { event.preventDefault(); onClose(); }}
@@ -141,14 +158,10 @@ export function ExplorerDialog({ panel, onClose, onChange, onExit }: DialogProps
           (event.shiftKey ? controls.at(-1) : controls[0])?.focus();
         }
       }}>
-      <AnimatePresence onExitComplete={() => {
-        if (!active && dialog.current?.open) { dialog.current.close(); setIsOpen(false); onExit(); }
-      }}>
-        {panel && isOpen && <motion.div key="surface" className="dialog-surface" initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .28 }}>
-          {dish ? <DishDetail key={dish.id} dish={dish} onClose={onClose} onChange={onChange} /> : <GalleryDetail key={panel.id} id={panel.id} onChange={onChange} onClose={onClose} />}
-        </motion.div>}
-      </AnimatePresence>
+      {panel && isOpen && <motion.div key="surface" className="dialog-surface" initial={reduced ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .28 }}>
+        {dish ? <DishDetail dish={dish} onClose={onClose} onChange={onChange} /> : <GalleryDetail id={panel.id} onChange={onChange} onClose={onClose} />}
+      </motion.div>}
     </dialog>
   );
 }

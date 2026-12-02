@@ -1,6 +1,18 @@
-# Current release: Cinematic V2
+# Verification
 
-See [Cinematic V2 release notes](CINEMATIC-V2.md) for current implementation, checks, audit and Cloudflare release information. The report below records the earlier V1 work.
+> **Current session (2026-12-02):** see
+> [Master remediation](MASTER_REMEDIATION.md) and
+> [Security & stability remediation](SECURITY_AND_STABILITY_REMEDIATION.md)
+> for the current branch's executed checks and honest blockers. The browser
+> suite, GitHub push/PR and deployment were not executed in this Android
+> session. Everything below is historical release evidence and must not be read
+> as a result for the current branch.
+
+# Historical release: Cinematic V2
+
+See [Cinematic V2 release notes](CINEMATIC-V2.md) for that release's
+implementation, checks, audit and Cloudflare release information. The report
+below records the earlier V1 work.
 
 # Verification — 17 November 2026
 

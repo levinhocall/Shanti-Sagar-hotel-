@@ -7,8 +7,10 @@ export type DishCue = {
   phase: 'idle' | 'notice' | 'react';
   id: string | null;
   cardTopRatio: number;
+  /** Normalised viewport centre of the dish card (0..1). */
+  target: { x: number; y: number } | null;
 };
-const idle: DishCue = { phase: 'idle', id: null, cardTopRatio: 0.5 };
+const idle: DishCue = { phase: 'idle', id: null, cardTopRatio: 0.5, target: null };
 
 export function useMascotController(root: RefObject<HTMLElement>, view: string, category: string, enabled: boolean) {
   const [cue, setCue] = useState<DishCue>(idle);
@@ -29,11 +31,18 @@ export function useMascotController(root: RefObject<HTMLElement>, view: string, 
     let moving = false;
     const reacted = new WeakSet<HTMLElement>();
 
-    function getCardTopRatio(card: HTMLElement) {
+    function getCardTarget(card: HTMLElement) {
       const rect = card.getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
+      const vw = window.innerWidth || 1200;
       const vh = window.innerHeight || 800;
-      return Math.max(0.18, Math.min(0.82, center / vh));
+      const center = rect.top + rect.height / 2;
+      return {
+        cardTopRatio: Math.max(0.18, Math.min(0.82, center / vh)),
+        target: {
+          x: Math.max(0, Math.min(1, (rect.left + rect.width / 2) / vw)),
+          y: Math.max(0, Math.min(1, center / vh)),
+        },
+      };
     }
 
     function cancel() {
@@ -49,12 +58,12 @@ export function useMascotController(root: RefObject<HTMLElement>, view: string, 
       const id = card?.dataset.dishId;
       if (!card || !id || document.hidden || reacted.has(card)) return;
       current = card;
-      const ratio = getCardTopRatio(card);
-      setCue({ phase: 'notice', id, cardTopRatio: ratio });
+      const measure = getCardTarget(card);
+      setCue({ phase: 'notice', id, ...measure });
       dwell = window.setTimeout(() => {
         if (current !== card || !card.isConnected) return;
         reacted.add(card);
-        setCue({ phase: 'react', id, cardTopRatio: getCardTopRatio(card) });
+        setCue({ phase: 'react', id, ...getCardTarget(card) });
         release = window.setTimeout(cancel, 3600);
       }, DWELL_MS);
     }
