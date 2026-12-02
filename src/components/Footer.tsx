@@ -7,22 +7,22 @@ export function Footer() {
     <footer className="hospitality-footer">
       <div className="shell">
         <div className="footer-nameplate">
-          <a className="footer-signature" href="#home" aria-label="Shanti Sagar Pure Veg, back to top">
+          <a className="footer-signature" href="#arrival" aria-label="Shanti Sagar Pure Veg, back to top">
             <BrandLotus /><span>Shanti Sagar <small>Pure Veg</small></span>
           </a>
           <nav aria-label="Footer navigation">
-            <a href="#menu">Sample menu</a>
+            <a href="#delivery-menu">Delivery menu</a>
             <a href="#gallery">Gallery</a>
             <a href="#location">Visit &amp; contact</a>
           </nav>
         </div>
         <div className="footer-colophon">
-          <p>Independent website concept. Sample dishes, stock photographs and AI concept art are illustrative. Business details come from public listings.</p>
+          <p>Pure Taste. Timeless Hospitality. Independent website concept. Food imagery is illustrative; delivery prices and business details are sourced from public listings.</p>
           <a href="/licenses/food-photography.html">Photography credits</a>
         </div>
       </div>
       <nav className="mobile-dining-actions" aria-label="Restaurant quick actions">
-        <a href="#menu"><BookOpen size={19} aria-hidden />Menu</a>
+        <a href="#delivery-menu"><BookOpen size={19} aria-hidden />Menu</a>
         <a href={`tel:${RESTAURANT_INFO.phone}`}><Phone size={19} aria-hidden />Call</a>
         <a href={DIRECTIONS} target="_blank" rel="noreferrer"><NavigationArrow size={19} aria-hidden />Directions</a>
         <a href={RESTAURANT_INFO.orderUrl} target="_blank" rel="noreferrer"><ShoppingBag size={19} aria-hidden />Order</a>

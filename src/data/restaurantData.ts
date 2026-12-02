@@ -3,9 +3,10 @@ import type { DishItem, GalleryItem } from '../types';
 export const RESTAURANT_INFO = {
   name: 'Shanti Sagar Pure Veg',
   address: 'Maharishi Complex, Camp Road, Ulhasnagar, Thane 421005',
-  phone: '+912512527778',
-  phoneLabel: '+91 251 252 7778',
-  phoneSource: 'https://www.onefivenine.com/india/Listing/Locality/restaurants/Thane/Ulhasnagar/Kurla-Camp-Road',
+  phone: '+919175216504',
+  phoneLabel: '+91 91752 16504',
+  phoneSource: 'https://magicpin.in/Ambernath/Kansai-Section/Restaurant/Shanti-Sagar-Pure-Veg/store/5ab60b',
+  deliveryMenu: 'https://magicpin.in/Ambernath/Kansai-Section/Restaurant/Shanti-Sagar-Pure-Veg/store/5ab60b/delivery',
   zomato: 'https://www.zomato.com/mumbai/shanti-sagar-pure-veg-ulhasnagar-thane',
   orderUrl: 'https://www.zomato.com/mumbai/shanti-sagar-pure-veg-ulhasnagar-thane/order',
   district: 'https://www.district.in/dining/mumbai/shanti-sagar-pure-veg-ulhasnagar-thane',
@@ -97,6 +98,15 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     conceptOnly: true,
     caption: 'A concept image of a North Indian vegetarian spread with bowls of curry, rice and naan.'
   },
+  {
+    id: 'paneer-tikka-concept',
+    src: '/images/arrival/paneer-tikka-864.webp',
+    large: '/images/arrival/paneer-tikka-1536.webp',
+    title: 'Embers and paneer',
+    credit: 'Original AI concept artwork',
+    conceptOnly: true,
+    caption: 'An AI food study of grilled paneer and vegetables, not a photo of a restaurant serving.'
+  }
 ];
 
 export const MAP_QUERY = 'Shanti Sagar Pure Veg, Maharishi Complex, Camp Road, Ulhasnagar';

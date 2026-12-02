@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://shanti-sagar-hotel.meetatiwari47.workers.dev/sitemap.xml

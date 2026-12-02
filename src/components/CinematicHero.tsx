@@ -13,7 +13,7 @@ export function CinematicHero() {
             <FoodImage className="cover-photograph" src="/images/v5/thali-cover-1280.webp"
               source={{ media: '(max-width: 700px)', srcSet: '/images/v5/thali-mobile-480.webp 480w, /images/v5/thali-mobile-800.webp 800w', sizes: '100vw' }}
               srcSet="/images/v5/thali-cover-800.webp 800w, /images/v5/thali-cover-1280.webp 1280w, /images/v5/thali-cover-1536.webp 1536w"
-              sizes="76vw" width={1536} height={1024} alt={imageAlt} fetchPriority="high" />
+              sizes="76vw" width={1536} height={1024} alt={imageAlt} loading="lazy" />
           </div>
         </div>
         <div className="cover-vignette" aria-hidden="true" />
@@ -21,10 +21,10 @@ export function CinematicHero() {
       <div className="cover-layout">
         <div className="cover-copy hero-copy">
           <div className="cover-kicker"><span aria-hidden="true"/>Pure vegetarian kitchen</div>
-          <h1 id="hero-heading">The art of<br /> <em>Indian dining.</em></h1>
+          <h2 id="hero-heading">The art of<br /> <em>Indian dining.</em></h2>
           <p className="cover-intro">South Indian favourites and North Indian comfort, brought together at a vegetarian table in Ulhasnagar.</p>
           <div className="cover-actions">
-            <a className="cover-primary" href="#menu"><ForkKnife size={17} aria-hidden />Explore Menu</a>
+            <a className="cover-primary" href="#menu"><ForkKnife size={17} aria-hidden />Explore the dishes</a>
             <a className="cover-secondary" href="#location"><MapPin size={17} aria-hidden />Visit Restaurant</a>
           </div>
         </div>

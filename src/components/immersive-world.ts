@@ -181,7 +181,9 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
           camera.position.set((currentX*.16+(sweep-.5)*.25)*distance,
             (3.03+currentY*.12)*distance,(3.45-(sweep-.5)*.18)*distance);
           camera.lookAt(0,.16,0);
-          base.rotation.y = -.10+(sweep-.5)*.26+currentX*.06;
+          const orbit = Number(element.dataset.orbitAngle ?? '0');
+          base.rotation.y = -.10+(sweep-.5)*.26+currentX*.06
+            + (kind === 'dining' && Number.isFinite(orbit) ? MathUtils.degToRad(orbit) : 0);
         }
         camera.updateProjectionMatrix();
         base.position.y = Math.sin(animatedTime*.72)*.009;
@@ -251,7 +253,7 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
     if (records.some(record=>record.type==='childList')) needsScan=true;
     invalidate();
   });
-  mutations.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-immersive','data-progress','data-selected-dish','data-dish']});
+  mutations.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-immersive','data-progress','data-selected-dish','data-dish','data-orbit-angle']});
   host.dataset.quality=tier;
   invalidate();
   return () => {

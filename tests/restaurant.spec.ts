@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]) })
 
 test('hero, navigation, local images and responsive layout', async ({ page }, info) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/The art of\s*Indian dining\./)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('An Extraordinary Taste of Tradition.')
   await page.evaluate(() => document.fonts.ready)
   await expect(page.getByRole('img', { name: /Illustrative vegetarian thali/ })).toBeVisible()
   await expect.poll(() => page.getByRole('img', { name: /Illustrative vegetarian thali/ }).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
@@ -19,7 +19,7 @@ test('hero, navigation, local images and responsive layout', async ({ page }, in
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible()
     await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: /Menu/ }).click()
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden()
-    await expect(page).toHaveURL(/#menu/)
+    await expect(page).toHaveURL(/#delivery-menu/)
     await page.goto('/')
   }
   await page.getByRole('img', { name: /Illustrative vegetarian thali/ }).evaluate((image: HTMLImageElement) => image.decode())
@@ -27,7 +27,7 @@ test('hero, navigation, local images and responsive layout', async ({ page }, in
   await page.screenshot({ path: `test-results/preview-${info.project.name}.png` })
 })
 test('category filter, immersive details, tabs, browser Back, scroll and focus restoration', async ({ page }) => {
-  await page.getByRole('link', { name: 'Explore Menu', exact: true }).click()
+  await page.getByRole('link', { name: 'Explore the dishes', exact: true }).click()
   await expect(page).toHaveURL(/#menu$/)
   // Chapter changes above the menu must preserve native anchor alignment.
   await expect.poll(() => page.locator('#menu').evaluate(section => {
@@ -97,7 +97,7 @@ test('gallery supports keyboard, swipe, browser history and Escape', async ({ pa
   await expect(page.getByRole('button', { name: 'Open gallery: The art of sharing' })).toBeFocused()
 })
 test('public contact links open the map externally without an embedded tracker', async ({ page }) => {
-  await expect(page.getByRole('link', { name: /Call \+91/ })).toHaveAttribute('href', 'tel:+912512527778')
+  await expect(page.getByRole('link', { name: /Call \+91/ })).toHaveAttribute('href', 'tel:+919175216504')
   await expect(page.getByRole('link', { name: 'Order on Zomato' })).toHaveAttribute('href', /shanti-sagar-pure-veg-ulhasnagar-thane\/order$/)
   await expect(page.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /google.com\/maps\/dir/)
   await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0)

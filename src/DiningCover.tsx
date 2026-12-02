@@ -1,3 +1,4 @@
+import { RestaurantArrival } from './arrival/RestaurantArrival';
 import { Navigation } from './components/Navigation';
 import { CinematicHero } from './components/CinematicHero';
 import { DIRECTIONS, MENU_ITEMS, RESTAURANT_INFO as restaurant } from './data/restaurantData';
@@ -5,12 +6,14 @@ import { DIRECTIONS, MENU_ITEMS, RESTAURANT_INFO as restaurant } from './data/re
 export function DiningCover() {
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <Navigation />
     <main id="main" tabIndex={-1}>
+      <RestaurantArrival />
+      <Navigation />
       <CinematicHero />
       <noscript>
-        <style>{'.cover-desktop-links,.cover-menu-toggle,.cover-scroll{display:none!important}.static-visit{padding-block:2rem}.static-visit a{text-decoration:underline}.static-visit ul{padding:1rem 0;list-style:inside}.static-visit address{margin:1rem 0}'}</style>
-        <section id="menu" className="shell static-visit">
+        <style>{'.arrival-film__loading,.cover-desktop-links,.cover-menu-toggle,.cover-scroll{display:none!important}.static-visit{padding-block:2rem}.static-visit a{text-decoration:underline}.static-visit ul{padding:1rem 0;list-style:inside}.static-visit address{margin:1rem 0}'}</style>
+        <section id="delivery-menu" className="shell static-visit">
+          <span id="menu" />
           <h2>Sample vegetarian menu</h2>
           <ul>{MENU_ITEMS.map(dish => <li key={dish.id}>{dish.name}</li>)}</ul>
           <a href={restaurant.orderUrl}>See current dishes and order on Zomato</a>

@@ -99,7 +99,7 @@ test('mobile navigation supports Escape and all detail controls remain keyboard-
 test('the mobile hero exposes its primary action in the first screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 660 })
   await page.goto('/')
-  await expect(page.getByRole('link', { name: 'Explore Menu' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('link', { name: 'View Menu' })).toBeInViewport({ ratio: 1 })
 })
 
 test('the printed menu and visit details work with JavaScript disabled', async ({ browser, baseURL }) => {
@@ -108,12 +108,12 @@ test('the printed menu and visit details work with JavaScript disabled', async (
   try {
     const page = await context.newPage()
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/The art of\s*Indian dining\./)
-    await page.getByRole('link', { name: 'Explore Menu' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('An Extraordinary Taste of Tradition.')
+    await page.getByRole('link', { name: 'View Menu' }).click()
     await expect(page.getByRole('heading', { name: 'Sample vegetarian menu' })).toBeInViewport()
     await expect(page.getByRole('listitem').filter({ hasText: 'Masala dosa' })).toBeVisible()
     await expect(page.getByRole('link', { name: /Order on Zomato/i })).toHaveAttribute('href', /ulhasnagar-thane\/order$/)
-    await expect(page.getByRole('link', { name: /Call \+91/ })).toHaveAttribute('href', 'tel:+912512527778')
+    await expect(page.getByRole('link', { name: /Call \+91/ })).toHaveAttribute('href', 'tel:+919175216504')
     await expect(page.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /google\.com\/maps\/dir/)
   } finally {
     await context.close()
