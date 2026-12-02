@@ -87,7 +87,7 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
   shadowFloor.position.y = -.023;
   shadowFloor.receiveShadow = true;
   const base = new Group();
-  const objects = createImmersiveObjects(renderer, schedule);
+  const objects = createImmersiveObjects(renderer.capabilities.getMaxAnisotropy(), schedule);
   base.add(objects.group);
   scene.add(base,shadowFloor);
   let dpr = Math.min(devicePixelRatio,preset.dpr);
@@ -172,9 +172,9 @@ export function mountImmersiveWorld(host: HTMLDivElement, quality: Exclude<Rende
           // Macro angle -> tracking sweep -> wide overhead turn. The pose is
           // a pure function of scroll, so reversing scroll retraces the shot.
           const yaw = MathUtils.lerp(.64,-.54,travel) + currentX*.09;
-          const radius = MathUtils.lerp(2.55,4.06,travel)*distance;
+          const radius = MathUtils.lerp(2.82,4.06,travel)*distance;
           camera.position.set(Math.sin(yaw)*radius,
-            (MathUtils.lerp(2.05,4.25,travel)+currentY*.12)*distance,Math.cos(yaw)*radius);
+            (MathUtils.lerp(2.25,4.25,travel)+currentY*.12)*distance,Math.cos(yaw)*radius);
           camera.lookAt(MathUtils.lerp(.42,0,travel),.14,MathUtils.lerp(.28,0,travel));
           base.rotation.y = MathUtils.lerp(.16,-.23,travel);
         } else {

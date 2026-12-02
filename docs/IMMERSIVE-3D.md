@@ -21,7 +21,7 @@ python scripts/art/brass-grain.py
 basisu -ktx2 -linear -mipmap -file /tmp/brass-grain.png -output_file public/models/brass-grain.ktx2
 ```
 
-On both production hosts the Content Security Policy allows WebAssembly compilation for these self-hosted decoders, but still disallows JavaScript eval and third-party scripts or frames. Google Maps opens as an external link.
+The compressed assets are retained as source references but are not loaded by the public scene. A procedural brass spoon replaces them at runtime so the production Content Security Policy needs no eval or third-party scripts. Google Maps opens as an external link.
 
 The roughness source is 128 × 128 pixels. The original and released serving spoon are geometry assets. Blender source, textures and production licence records for third-party character art belong in the documented character intake process.
 

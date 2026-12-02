@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { loadServiceSpoon } from './service-spoon'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 const TAU = Math.PI * 2
@@ -95,7 +94,7 @@ function steamPlume() {
   return { points, material }
 }
 
-export function createImmersiveObjects(renderer: THREE.WebGLRenderer, invalidate: () => void) {
+export function createImmersiveObjects(maxAnisotropy: number, invalidate: () => void) {
   const group = new THREE.Group()
   const platter = new THREE.Group(), dining = new THREE.Group()
   group.add(platter, dining)
@@ -108,7 +107,7 @@ export function createImmersiveObjects(renderer: THREE.WebGLRenderer, invalidate
   function foodMap(name: string) {
     const texture = loader.load('/images/v4/table-' + name + '.webp', invalidate)
     texture.colorSpace = THREE.SRGBColorSpace
-    texture.anisotropy = compact ? 1 : 4
+    texture.anisotropy = Math.min(compact ? 1 : 4, maxAnisotropy)
     textures.push(texture)
     return texture
   }
@@ -291,10 +290,16 @@ export function createImmersiveObjects(renderer: THREE.WebGLRenderer, invalidate
   const clothShape=skin(24,24,(u,v)=>[(u-.5)*1.06,.022*Math.sin(u*15+.7*v)+.045*Math.pow(v,3),(v-.5)*2.1])
   const linen=new THREE.MeshStandardMaterial({color:'#753e35',roughness:1,side:THREE.DoubleSide,bumpMap:hammered,bumpScale:.008})
   const cloth=mesh(dining,clothShape,linen,-1.71,.013,.34);cloth.rotation.y=.35
-  const spoon=new THREE.Group();spoon.position.set(-1.71,.04,.28);spoon.rotation.y=.26;dining.add(spoon)
-  const spoonBowl=mesh(spoon,lathe([[.002,0],[.17,.016],[.27,.046],[.28,.057],[.26,.064],[.17,.036],[.002,.013]],40),polish)
-  spoonBowl.scale.set(.6,.9,.87)
-  mesh(spoon,new THREE.SphereGeometry(1,16,8),polish,0,.056,-.46).scale.set(.036,.018,.35)
+  function addSpoon(parent: THREE.Group, x: number, y: number, z: number, angle: number) {
+    const spoon=new THREE.Group()
+    spoon.position.set(x,y,z);spoon.rotation.y=angle;parent.add(spoon)
+    const bowl=mesh(spoon,lathe([[.002,0],[.17,.016],[.27,.046],[.28,.057],[.26,.064],[.17,.036],[.002,.013]],40),polish)
+    bowl.scale.set(.6,.9,.87)
+    mesh(spoon,new THREE.SphereGeometry(1,16,8),polish,0,.056,-.46).scale.set(.036,.018,.35)
+    return spoon
+  }
+  addSpoon(dining,-1.71,.04,.28,.26)
+  const serviceSpoon=addSpoon(platter,1.29,.16,.4,2.8)
   const cup=mesh(dining,lathe([[.001,0],[.155,.008],[.174,.04],[.201,.45],[.217,.53],[.215,.542],[.201,.54],[.198,.511],[.177,.075],[.002,.044]],48),copper,1.67,-.008,-1.03)
   const water=mesh(cup,new THREE.CircleGeometry(.2,48),new THREE.MeshPhysicalMaterial({color:'#625546',metalness:.47,roughness:.12,clearcoat:1}),0,.49,0)
   water.rotation.x=-Math.PI/2
@@ -323,6 +328,7 @@ export function createImmersiveObjects(renderer: THREE.WebGLRenderer, invalidate
     const selection=scene==='menu'?soloKeys[dish]:undefined
     dining.visible=scene==='dining'
     const assembly=scene==='plate'
+    serviceSpoon.visible=scene==='hero'||scene==='dining'
     for(const {object,rest,chapter,key} of components){
       object.visible=selection ? selection.includes(key) : !specials.has(key)
       if(!object.visible)continue
@@ -352,10 +358,8 @@ export function createImmersiveObjects(renderer: THREE.WebGLRenderer, invalidate
     plume.points.position.set(selection ? (dish === 'paneer-curry' ? -.24 : 0) : -.8, steamHeight, selection ? .04 : -.6)
     plume.material.uniforms.clock.value=time
   }
-  const releaseSpoon = loadServiceSpoon(platter, renderer, invalidate)
   update('hero',0,0,'royal-thali')
   return { group, update, dispose(){
-    releaseSpoon()
     const geometries=new Set<THREE.BufferGeometry>(), materials=new Set<THREE.Material>()
     group.traverse(object=>{
       if(object instanceof THREE.Mesh || object instanceof THREE.Points){

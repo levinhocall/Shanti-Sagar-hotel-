@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 
 async function visitStage(page: Page, name: string) {
@@ -47,6 +48,17 @@ test('losing and restoring the WebGL context preserves the poster and resumes re
 test('desktop native scroll pulls back from the close-up and reverses the camera', async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || isMobile, 'Desktop has the extended native-scroll camera track.')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const csp = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8')
+    .match(/Content-Security-Policy: (.+)/)?.[1]
+  expect(csp).toBeTruthy()
+  const violations: string[] = []
+  page.on('console', message => {
+    if (message.type() === 'error' && /Content Security Policy/i.test(message.text())) violations.push(message.text())
+  })
+  await page.route(/\/$/, async route => {
+    const response = await route.fetch()
+    await route.fulfill({ response, headers: { ...response.headers(), 'Content-Security-Policy': csp! } })
+  })
   await page.goto('/')
   const world = page.locator('.immersive-world')
   await expect(world).toHaveAttribute('data-hero-progress', '0.000', { timeout: 15000 })
@@ -55,4 +67,5 @@ test('desktop native scroll pulls back from the close-up and reverses the camera
   await expect(world).toHaveAttribute('data-scene', 'hero')
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await expect(world).toHaveAttribute('data-hero-progress', '0.000')
+  expect(violations).toEqual([])
 })
