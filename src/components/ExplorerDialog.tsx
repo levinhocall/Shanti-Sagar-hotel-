@@ -6,6 +6,7 @@ import { GALLERY_ITEMS, MENU_ITEMS } from '../data/restaurantData';
 import type { DishItem } from '../types';
 import type { Panel } from '../hooks/use-explorer';
 import { FoodImage } from './FoodImage';
+import { DishPhotograph } from './DishPhotograph';
 
 const tabs = ['Overview', 'Ingredients', 'Dietary notes'];
 const nextIndex = (index: number, step: number, length: number) => (index + step + length) % length;
@@ -32,9 +33,6 @@ function useSwipe(onMove: (step: number) => void) {
 function DishDetail({ dish, onClose, onChange }: { dish: DishItem; onClose: () => void; onChange: (panel: Panel) => void }) {
   const reduced = useReducedMotion();
   const [tab, setTab] = useState(0);
-  const [image, setImage] = useState(0);
-  const move = (step: number) => setImage(index => nextIndex(index, step, dish.gallery.length));
-  const swipe = useSwipe(move);
   const dishIndex = MENU_ITEMS.indexOf(dish);
   const adjacentDish = (step: number) => onChange({ kind: 'dish', id: MENU_ITEMS[nextIndex(dishIndex, step, MENU_ITEMS.length)].id });
   const content = [
@@ -56,16 +54,7 @@ function DishDetail({ dish, onClose, onChange }: { dish: DishItem; onClose: () =
         <button onClick={onClose} className="icon-button" aria-label="Close dish details"><X size={22} aria-hidden /></button>
       </div>
       <div className="detail-grid">
-        <motion.div className="detail-image" layoutId={reduced ? undefined : `dish-image-${dish.id}`}
-          transition={{ type: 'spring', stiffness: 240, damping: 31 }} {...swipe}>
-          <FoodImage src={dish.gallery[image]} alt={image === 0 && dish.visual ? dish.visual.alt : `${dish.name} visual moodboard, image ${image + 1}. Illustrative food image.`} />
-          {(dish.gallery[image].startsWith('/images/v4/') || dish.gallery[image].includes('-concept')) && <span className="photo-label">AI concept image</span>}
-          <div className="image-controls">
-            <button className="icon-button" aria-label="Previous dish image" onClick={() => move(-1)}><CaretLeft aria-hidden /></button>
-            <span aria-live="polite">{image + 1} / {dish.gallery.length}</span>
-            <button className="icon-button" aria-label="Next dish image" onClick={() => move(1)}><CaretRight aria-hidden /></button>
-          </div>
-        </motion.div>
+        <DishPhotograph dish={dish} />
         <div className="detail-copy">
           <p className="eyebrow">{dish.category} · Sample dish</p>
           <motion.h2 id="explorer-title" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>{dish.name}</motion.h2><p>{dish.subtitle}</p>
@@ -130,11 +119,11 @@ export function ExplorerDialog({ panel, onClose, onChange, onExit }: DialogProps
 
   const dish = panel?.kind === 'dish' ? MENU_ITEMS.find(item => item.id === panel.id) : undefined;
   return (
-    <dialog ref={dialog} className="explorer-dialog" aria-labelledby="explorer-title" onCancel={event => { event.preventDefault(); onClose(); }}
+    <dialog ref={dialog} className="explorer-dialog explorer-v5" aria-labelledby="explorer-title" onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
-        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([tabindex="-1"]), [tabindex="0"]'));
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled):not([tabindex="-1"]), [tabindex="0"]'));
         const edge = event.shiftKey ? controls[0] : controls.at(-1);
         if (document.activeElement === edge) {
           event.preventDefault();

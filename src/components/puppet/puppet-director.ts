@@ -1,378 +1,251 @@
 import { contactPoint, distance, ease, mix, restingPose, shoulderOf, solveArm } from './puppet-rig';
-import type { Point, Pose } from './puppet-rig';
+import type { HostInput, Point, Pose, Side } from './puppet-rig';
+import { HOST_TIMING } from './host-timing';
 
-type Kind = 'tap' | 'present' | 'visit' | 'happy';
-type Intent = { kind: Kind; node: HTMLElement; rect: DOMRect; elapsed: number; frameAt: number; contacted: boolean; retry: number };
+const targetSelector = '[data-puppet-target="dish"][data-dish-id]';
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const targetOf = (node: EventTarget | null) => node instanceof Element ? node.closest<HTMLElement>(targetSelector) : null;
+const modal = () => Boolean(document.querySelector('dialog[open]'));
 
-const TARGET = '[data-puppet-target]';
-const PAUSE_MS = 280;
-const REACH_END = 690;
-const CONTACT_TOLERANCE = 4;
-const TARGET_COOLDOWN = 4800;
+type Target = {
+  node: HTMLElement;
+  input: HostInput;
+  point: Point;
+  hand: Side;
+  start: Pose;
+  elapsed: number;
+  measured: boolean;
+};
 
-const targetOf = (node: EventTarget | null) => node instanceof Element ? node.closest<HTMLElement>(TARGET) : null;
-const isDialogOpen = () => document.querySelector('dialog[open]') !== null;
+function visiblePoint(node: HTMLElement): Point | null {
+  if (!node.isConnected || !node.getClientRects().length) return null;
+  const header = document.querySelector('header')?.getBoundingClientRect();
+  const rect = node.getBoundingClientRect();
+  let left = Math.max(0, rect.left);
+  let right = Math.min(innerWidth, rect.right);
+  let top = Math.max(0, header?.bottom ?? 0, rect.top);
+  let bottom = Math.min(innerHeight, rect.bottom);
+  // A horizontally scrolling selector can contain laid-out but clipped dishes.
+  for (let parent = node.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+    const css = getComputedStyle(parent);
+    const clipsX = css.overflowX !== 'visible';
+    const clipsY = css.overflowY !== 'visible';
+    if (!clipsX && !clipsY) continue;
+    const bounds = parent.getBoundingClientRect();
+    if (clipsX) { left = Math.max(left, bounds.left); right = Math.min(right, bounds.right); }
+    if (clipsY) { top = Math.max(top, bounds.top); bottom = Math.min(bottom, bounds.bottom); }
+  }
+  if (right - left < 18 || bottom - top < 15) return null;
+  return contactPoint({ left, top, width: right - left, height: bottom - top });
+}
 
 export function startPuppetDirector(
   publish: (pose: Pose, contactError?: number) => void,
   verifyTip: (pose: Pose, point: Point) => number | null,
+  dwellMs: number = HOST_TIMING.dwell,
 ) {
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'));
-  const observed = new Set<HTMLElement>();
-  const seenTarget = new WeakMap<HTMLElement, number>();
-  const seenSection = new WeakMap<HTMLElement, number>();
-  const start = performance.now();
-  let scene = sections[0];
-  let entrance = true;
-  let intent: Intent | null = null;
-  let latest = restingPose({ x: 0, y: 0 }, 1);
-  let travelFrom = latest.anchor;
-  let travelStart = 0;
-  let surpriseStart = -Infinity;
-  let lastScrollAt = -Infinity;
-  let lastY = window.scrollY;
-  let velocity = 0;
+  let target: Target | null = null;
+  let selected: HTMLElement | null = null;
+  let returnFrom: Pose | null = null;
+  let returnAge = 0;
   let frame = 0;
   let timer = 0;
-  let dirty = true;
-  let active = true;
-  let contactAnimation: Animation | undefined;
-  let heroTop = 60;
-  let headerEdge = 80;
-
-  function scale() {
-    return window.innerWidth < 560 ? .63 : window.innerWidth < 1000 ? .82 : 1;
+  let idleTimer = 0;
+  let previousTime = 0;
+  let disposed = false;
+  const dwell = Math.max(HOST_TIMING.observe + HOST_TIMING.track + 1, dwellMs);
+  function scale() { return clamp(Math.min(innerWidth / 650, innerHeight / 540), .48, 1); }
+  function basePose(now: number) {
+    const s = scale();
+    const header = document.querySelector('header')?.getBoundingClientRect();
+    return restingPose({ x: innerWidth - 116 * s, y: Math.min(innerHeight - 110 * s,
+      Math.max(0, header?.bottom ?? 0) + (68 + 1.4 * Math.sin(now / 750)) * s) }, s);
   }
+  let pose = basePose(performance.now());
 
-  function baseAnchor(where = scene) {
-    const compact = window.innerWidth < 700;
-    const left = where?.id === 'story' || where?.id === 'reviews';
-    return {
-      x: left ? (compact ? 75 : 116) : window.innerWidth - (compact ? 78 : 132),
-      y: compact ? Math.max(headerEdge + 50, 122) : Math.max(headerEdge + 74, 154),
-    };
+  function schedule() {
+    window.clearTimeout(idleTimer);
+    if (!frame && !disposed && !document.hidden) frame = requestAnimationFrame(step);
   }
-
-  function requestFrame() {
-    if (!frame && active && !document.hidden) frame = requestAnimationFrame(step);
-  }
-
-  function clearIntent() {
-    intent?.node.removeAttribute('data-puppet-contact');
-    intent = null;
-    contactAnimation?.cancel();
-    contactAnimation = undefined;
-  }
-
-  function getRect(node: HTMLElement) {
-    const rect = node.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && rect.top + 20 >= headerEdge && rect.top < window.innerHeight - 35 ? rect : null;
-  }
-
-  function begin(kind: Kind, node: HTMLElement) {
-    const now = performance.now();
-    const rect = getRect(node);
-    if (!rect || isDialogOpen() || document.hidden || (!entrance && now - lastScrollAt < 105)) return;
-    if (intent?.node === node && intent.kind === kind) return;
-    if (kind === 'tap' || kind === 'visit') {
-      const previous = seenTarget.get(node);
-      if (previous !== undefined && now - previous < TARGET_COOLDOWN) return;
-      seenTarget.set(node, now);
+  function release() {
+    if (target) {
+      target.node.removeAttribute('data-puppet-contact');
+      returnFrom = pose;
+      returnAge = 0;
+      target = null;
     }
-    clearIntent();
-    entrance = false;
-    intent = { kind, node, rect, elapsed: 0, frameAt: now, contacted: false, retry: 0 };
-    travelFrom = latest.anchor;
-    requestFrame();
+    schedule();
   }
-
-  function markGeometry() {
-    dirty = true;
-    requestFrame();
-  }
-
-  function pickVisibleTarget() {
-    if (intent || document.hidden || isDialogOpen() || !scene) return;
-    const selector = scene.id === 'menu' ? '[data-puppet-target="dish"]' :
-      scene.id === 'location' ? '[data-puppet-target="visit"]' : '';
-    if (!selector) return;
-    const choice = Array.from(scene.querySelectorAll<HTMLElement>(selector))
-      .map(node => ({ node, rect: getRect(node) }))
-      .filter(({ rect }) => rect !== null)
-      .sort((a, b) => Math.abs(a.rect!.top - innerHeight * .43) - Math.abs(b.rect!.top - innerHeight * .43))[0];
-    if (choice) begin(scene.id === 'menu' ? 'tap' : 'visit', choice.node);
-  }
-
-  function afterScroll() {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(pickVisibleTarget, PAUSE_MS);
-  }
-
-  function syncScene(now: number) {
-    const line = innerHeight * .44;
-    const next = sections.find(section => {
-      if (observed.size && !observed.has(section)) return false;
-      const rect = section.getBoundingClientRect();
-      return rect.top <= line && rect.bottom > line;
-    });
-    if (!next || next === scene) return;
-    const previous = seenSection.get(next);
-    if (previous === undefined || now - previous > 5000) {
-      seenSection.set(next, now);
-      surpriseStart = now;
-    }
-    scene = next;
-    clearIntent();
-    travelFrom = latest.anchor;
-    travelStart = now;
-    afterScroll();
-  }
-
-  function readGeometry(now: number) {
-    if (!dirty) return;
-    dirty = false;
-    const header = document.querySelector('.site-header')?.getBoundingClientRect();
-    headerEdge = Math.max(0, header?.bottom ?? 0);
-    heroTop = sections[0]?.getBoundingClientRect().top ?? 0;
-    syncScene(now);
-    if (intent) {
-      const rect = intent.node.isConnected ? getRect(intent.node) : null;
-      if (!rect) clearIntent();
-      else intent.rect = rect;
-    }
-  }
-
-  function entrancePose(age: number, s: number): Pose {
-    const x = window.innerWidth - (window.innerWidth < 700 ? 85 : 138);
-    const edge = Math.max(heroTop, headerEdge + 9);
-    const peek = ease((age - 1100) / 720);
-    const pose = restingPose({ x, y: edge + (87 - peek * 62) * s }, s);
-    pose.phase = 'entrance';
-    pose.hidden = age < 400;
-    pose.hideHead = age < 1100;
-    pose.grip = age > 2300 ? 'wave' : 'grip';
-    pose.left = { x: x - 46 * s, y: edge + 8 * s };
-    pose.right = age > 2300
-      ? { x: x + (57 + Math.sin((age - 2300) / 70) * 10) * s, y: edge + 14 * s }
-      : { x: x + 46 * s, y: edge + 8 * s };
-    pose.tilt = peek * .12;
-    return pose;
-  }
-
-  function animateIntent(current: Intent, s: number) {
-    const point = contactPoint(current.rect);
-    const age = current.elapsed;
-    const desired = {
-      x: Math.max(52, Math.min(innerWidth - 52, point.x - 75 * s)),
-      y: Math.max(headerEdge + 24 * s, point.y - 91 * s),
-    };
-    const recovery = current.kind === 'present' ? 1330 : 1200;
-    const anchor = age > recovery ? mix(desired, baseAnchor(), ease((age - recovery) / 430))
-      : mix(travelFrom, desired, ease(age / 335));
-    const pose = restingPose(anchor, s);
-    pose.gaze = point;
-    pose.phase = age < 310 ? 'look' : 'reach';
-    const reach = ease((age - 310) / 380) * (1 - ease((age - recovery) / 380));
-
-    if (current.kind === 'happy') {
-      pose.phase = age < 760 ? 'happy' : 'recover';
-      pose.tilt = Math.sin(age / 150) * .085;
-      return pose;
-    }
-
-    if (current.kind === 'present') {
-      const spread = Math.min(current.rect.width * .28, 65 * s);
-      const center = Math.max(64, Math.min(innerWidth - 64, point.x - 35 * s));
-      pose.left = mix(pose.left, { x: center - spread, y: point.y + 13 * s }, reach);
-      pose.right = mix(pose.right, { x: center + spread, y: point.y + 13 * s }, reach);
-      pose.grip = 'present';
-      if (age >= REACH_END) pose.phase = age > recovery ? 'recover' : 'present';
-    } else {
-      pose.right = mix(pose.right, point, reach);
-      pose.grip = 'point';
-      if (age >= REACH_END) pose.phase = age > recovery ? 'recover' : current.kind === 'visit' && age > 865 ? 'approve' : 'contact';
-      if (pose.phase === 'approve') {
-        pose.grip = 'thumb';
-        pose.right = mix(pose.right, { x: anchor.x + 67 * s, y: anchor.y + 12 * s }, ease((age - 865) / 220));
-      }
-    }
-    return pose;
-  }
-
-  function attemptContact(current: Intent, pose: Pose) {
-    if (current.contacted || pose.phase !== 'contact' || performance.now() < current.retry) return;
-    current.contacted = true;
-    const fresh = current.node.isConnected ? getRect(current.node) : null;
-    if (!fresh) { clearIntent(); return; }
-    const point = contactPoint(fresh);
-    const arm = solveArm(shoulderOf(pose, 1), pose.right, 1, pose.scale);
-    const error = arm.reachable && distance(arm.tip, point) <= CONTACT_TOLERANCE ? verifyTip(pose, point) : null;
-    if (error === null || error > CONTACT_TOLERANCE) {
-      // One correction permits a card in a layout transition to settle without
-      // forcing synchronous layout reads on subsequent animation frames.
-      if (current.retry === 0) {
-        current.rect = fresh;
-        current.contacted = false;
-        current.retry = performance.now() + 100;
-      }
+  function begin(node: HTMLElement | null, input: HostInput) {
+    if (!node || modal() || document.hidden) return;
+    const point = visiblePoint(node);
+    if (!point) return;
+    if (target?.node === node && target.input === input) {
+      target.point = point;
       return;
     }
-    if (current.kind === 'tap' && typeof current.node.animate === 'function') {
-      current.node.dataset.puppetContact = 'true';
-      contactAnimation = current.node.animate([
-        { scale: '1', boxShadow: '0 0 0 0 #dcb16f00' },
-        { scale: '.982', boxShadow: '0 0 0 3px #dcb16fbb', offset: .19 },
-        { scale: '1.008', boxShadow: '0 0 0 5px #dcb16f35', offset: .54 },
-        { scale: '1', boxShadow: '0 0 0 6px #dcb16f00' },
-      ], { duration: 490, easing: 'ease-out' });
-      contactAnimation.onfinish = () => current.node.removeAttribute('data-puppet-contact');
+    target?.node.removeAttribute('data-puppet-contact');
+    returnFrom = null;
+    target = { node, input, point, hand: point.x < innerWidth / 2 ? -1 : 1,
+      start: pose, elapsed: 0, measured: false };
+    schedule();
+  }
+  function pick() {
+    if (target || modal() || document.hidden) return;
+    const focused = targetOf(document.activeElement);
+    if (focused && visiblePoint(focused)) { begin(focused, 'focus'); return; }
+    if (selected && visiblePoint(selected)) { begin(selected, 'touch'); return; }
+    let nearest: HTMLElement | null = null;
+    let best = Infinity;
+    for (const node of Array.from(document.querySelectorAll<HTMLElement>(targetSelector))) {
+      const point = visiblePoint(node);
+      if (!point) continue;
+      const gap = Math.abs(point.y - innerHeight * .48);
+      if (gap < best) { best = gap; nearest = node; }
     }
-    publish(pose, error);
+    begin(nearest, 'scroll');
+  }
+  function settle() {
+    selected = null;
+    release();
+    window.clearTimeout(timer);
+    timer = window.setTimeout(pick, HOST_TIMING.scrollSettle);
+  }
+
+  function targetPose(current: Target, dt: number) {
+    const age = current.elapsed += dt;
+    const s = scale();
+    const { point, hand } = current;
+    const activeHand = hand === 1 ? 'right' : 'left';
+    const margin = 95 * s;
+    const headerBottom = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0);
+    const anchor = {
+      x: clamp(point.x - hand * 76 * s, margin, innerWidth - margin),
+      y: clamp(point.y - 90 * s, headerBottom + 28 * s, innerHeight - 100 * s),
+    };
+    const follow = ease((age - HOST_TIMING.observe) / HOST_TIMING.track);
+    const next = restingPose(mix(current.start.anchor, anchor, follow), s);
+    next.hand = hand;
+    next.targetId = current.node.dataset.dishId;
+    next.input = current.input;
+    next.gaze = mix(current.start.gaze, point, ease(age / HOST_TIMING.observe));
+    next.tilt = hand * .045 * follow;
+    if (age < HOST_TIMING.observe) next.phase = 'OBSERVING';
+    else if (age < HOST_TIMING.observe + HOST_TIMING.track) next.phase = 'TRACKING';
+    else if (age < dwell) {
+      next.phase = 'ANTICIPATING';
+      next[activeHand].y -= 8 * s * ease((age - HOST_TIMING.observe - HOST_TIMING.track) / (dwell - HOST_TIMING.observe - HOST_TIMING.track));
+    } else {
+      const reaching = ease((age - dwell) / HOST_TIMING.reach);
+      next.phase = reaching < 1 ? 'REACHING' : 'PRESENTING';
+      const start = { x: next[activeHand].x, y: next[activeHand].y - 8 * s };
+      next[activeHand] = mix(start, point, reaching);
+      next[activeHand].y -= Math.sin(reaching * Math.PI) * 10 * s;
+      next.grip = 'point';
+    }
+    return next;
   }
 
   function step(now: number) {
     frame = 0;
-    if (!active || document.hidden) return;
-    readGeometry(now);
-    const s = scale();
-    if (isDialogOpen()) {
-      clearIntent();
-      publish({ ...latest, hidden: true });
+    if (disposed || document.hidden) return;
+    const dt = clamp(now - previousTime, 0, 66);
+    previousTime = now;
+    if (modal()) {
+      target?.node.removeAttribute('data-puppet-contact');
+      target = null;
+      returnFrom = null;
+      pose = { ...basePose(now), hidden: true };
+      publish(pose);
       return;
     }
-
-    const age = now - start;
-    if (entrance && age >= 3000) {
-      entrance = false;
-      travelFrom = latest.anchor;
-      travelStart = now;
-    }
-    if (entrance) {
-      latest = entrancePose(age, s);
-      publish(latest);
-      requestFrame();
-      return;
-    }
-
-    const current = intent;
-    if (current) {
-      // Large compositor stalls must not skip the contact window. Scroll
-      // cancellation is still immediate and uses the real input timestamp.
-      current.elapsed += Math.max(0, Math.min(96, now - current.frameAt));
-      current.frameAt = now;
-      if (current.elapsed < 1770) {
-        latest = animateIntent(current, s);
-        publish(latest);
-        attemptContact(current, latest);
-        requestFrame();
-        return;
+    if (target) {
+      // The moving carousel, responsive layout and focus can shift the live target.
+      const point = visiblePoint(target.node);
+      if (!point) { release(); return; }
+      target.point = point;
+      pose = targetPose(target, dt);
+      let error: number | undefined;
+      if (pose.phase === 'PRESENTING' && !target.measured) {
+        const arm = solveArm(shoulderOf(pose, pose.hand), point, pose.hand, pose.scale);
+        const projected = arm.reachable && distance(arm.tip, point) < 1 ? verifyTip(pose, point) : null;
+        if (projected !== null && projected <= 4) {
+          error = projected;
+          target.measured = true;
+          target.node.dataset.puppetContact = 'true';
+        }
       }
-      clearIntent();
+      publish(pose, error);
+      if (target.elapsed >= dwell + HOST_TIMING.reach + HOST_TIMING.present) release();
+      else schedule();
+      return;
     }
-
-    const travelling = now - lastScrollAt < 175 || now - travelStart < 440;
-    const anchor = mix(travelFrom, baseAnchor(), ease((now - travelStart) / 440));
-    latest = restingPose(anchor, s);
-    if (travelling) {
-      latest.phase = 'travel';
-      latest.direction = velocity < 0 ? 'up' : 'down';
-      latest.tilt = Math.max(-.17, Math.min(.17, velocity * .12));
-      latest.gaze = { x: anchor.x, y: anchor.y + (velocity < 0 ? -75 : 110) };
-    } else if (now - surpriseStart < 1250) {
-      latest.phase = 'surprise';
-      latest.tilt = -.13 * ease((now - surpriseStart - 440) / 300);
+    const idle = basePose(now);
+    if (returnFrom) {
+      returnAge += dt;
+      const t = ease(returnAge / HOST_TIMING.return);
+      pose = { ...idle, phase: 'RETURNING', anchor: mix(returnFrom.anchor, idle.anchor, t),
+        gaze: mix(returnFrom.gaze, idle.gaze, t), left: mix(returnFrom.left, idle.left, t),
+        right: mix(returnFrom.right, idle.right, t), hand: returnFrom.hand, tilt: returnFrom.tilt * (1 - t) };
+      if (t >= 1) returnFrom = null;
+      publish(pose);
+      schedule();
+    } else {
+      pose = idle;
+      publish(pose);
+      idleTimer = window.setTimeout(schedule, 125);
     }
-    publish(latest);
-    if (travelling || latest.phase === 'surprise') requestFrame();
   }
-
-  function onScroll() {
-    const now = performance.now();
-    const y = window.scrollY;
-    if (Math.abs(y - lastY) < 1) return;
-    velocity = (y - lastY) / (Number.isFinite(lastScrollAt) ? Math.max(16, now - lastScrollAt) : 16);
-    lastY = y;
-    if (now - lastScrollAt > 175 || entrance) {
-      travelFrom = latest.anchor;
-      travelStart = now;
-    }
-    lastScrollAt = now;
-    entrance = false;
-    clearIntent();
-    markGeometry();
-    afterScroll();
-  }
-
-  function onPointer(event: PointerEvent) {
-    if (event.pointerType !== 'mouse') return;
+  function onHover(event: PointerEvent) {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
     const node = targetOf(event.target);
-    if (!node || node === targetOf(event.relatedTarget)) return;
-    begin(node.dataset.puppetTarget === 'visit' ? 'visit' : 'present', node);
+    if (node !== targetOf(event.relatedTarget)) begin(node, 'pointer');
   }
-
+  function onLeave(event: PointerEvent | FocusEvent) {
+    if ('pointerType' in event && event.pointerType === 'touch') return;
+    if (target && targetOf(event.target) === target.node && targetOf(event.relatedTarget) !== target.node) release();
+  }
   function onFocus(event: FocusEvent) {
     const node = targetOf(event.target);
-    if (node?.matches(':focus-visible')) begin(node.dataset.puppetTarget === 'visit' ? 'visit' : 'present', node);
+    if (node && target?.node === node && target.input === 'touch') return;
+    begin(node, 'focus');
   }
-
-  function onClick(event: MouseEvent) {
-    const node = targetOf(event.target);
-    if (node) begin('happy', node);
+  function onTouch(event: PointerEvent) {
+    if (event.pointerType !== 'touch') return;
+    selected = targetOf(event.target);
+    begin(selected, 'touch');
   }
-
   function onVisibility() {
     if (document.hidden) {
+      window.clearTimeout(timer);
+      window.clearTimeout(idleTimer);
+      release();
       cancelAnimationFrame(frame);
       frame = 0;
-      window.clearTimeout(timer);
-      clearIntent();
-    } else markGeometry();
+    } else schedule();
   }
-
-  const sectionObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const target = entry.target as HTMLElement;
-      if (entry.isIntersecting) observed.add(target);
-      else observed.delete(target);
-    }
-    markGeometry();
-  }, { rootMargin: '-40% 0px -52% 0px' });
-  sections.forEach(section => sectionObserver.observe(section));
-
-  const resizeObserver = new ResizeObserver(() => {
-    markGeometry();
-    afterScroll();
-  });
-  const main = document.querySelector('main');
-  if (main) resizeObserver.observe(main);
-  const menu = document.getElementById('menu');
-  if (menu) resizeObserver.observe(menu);
-  window.addEventListener('resize', markGeometry);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  document.addEventListener('pointerover', onPointer, { passive: true });
-  document.addEventListener('focusin', onFocus);
-  document.addEventListener('click', onClick);
-  document.addEventListener('close', markGeometry, true);
-  document.addEventListener('visibilitychange', onVisibility);
-  document.fonts?.addEventListener('loadingdone', markGeometry);
-
-  if (window.scrollY > 100) entrance = false;
-  travelFrom = baseAnchor();
-  requestFrame();
+  const dialogObserver = new MutationObserver(schedule);
+  dialogObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  const events = new AbortController();
+  const options = { signal: events.signal, passive: true };
+  window.addEventListener('scroll', settle, { ...options, capture: true });
+  window.addEventListener('resize', settle, options);
+  document.addEventListener('pointerover', onHover, options);
+  document.addEventListener('pointerout', onLeave, options);
+  document.addEventListener('pointerdown', onTouch, options);
+  document.addEventListener('pointercancel', settle, options);
+  document.addEventListener('focusin', onFocus, options);
+  document.addEventListener('focusout', onLeave, options);
+  document.addEventListener('visibilitychange', onVisibility, options);
+  schedule();
+  timer = window.setTimeout(pick, HOST_TIMING.scrollSettle);
   return () => {
-    active = false;
+    disposed = true;
+    events.abort();
+    dialogObserver.disconnect();
+    target?.node.removeAttribute('data-puppet-contact');
     cancelAnimationFrame(frame);
     window.clearTimeout(timer);
-    clearIntent();
-    sectionObserver.disconnect();
-    resizeObserver.disconnect();
-    window.removeEventListener('resize', markGeometry);
-    window.removeEventListener('scroll', onScroll);
-    document.removeEventListener('pointerover', onPointer);
-    document.removeEventListener('focusin', onFocus);
-    document.removeEventListener('click', onClick);
-    document.removeEventListener('close', markGeometry, true);
-    document.removeEventListener('visibilitychange', onVisibility);
-    document.fonts?.removeEventListener('loadingdone', markGeometry);
+    window.clearTimeout(idleTimer);
   };
 }

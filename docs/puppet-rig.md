@@ -1,15 +1,33 @@
-# Puppet rig verification
+# Restaurant host calibration
 
-The public site shows the supplied character's 2.5D portraits in the Food Explorer. Grid cards can trigger a portrait reaction after a short dwell. Public links with the old rig-test query show the same character. The repository has no character mesh, skin, rigged GLB, or face morphs matching that character. The rendering test uses an unskinned technical rig with articulated Three.js bones and an index endpoint. It is separate from the public illustrated host.
+The repository audit found no chef GLB, glTF, FBX, Blender source, character animation clips, or accompanying commercial character license. The public site ships the menu without a host. The former portrait assets and avatar controls have been removed. The development rig uses original procedural Three.js bones and guides.
 
-From a local development or preview server, open `/?puppet=rig-test` to inspect entrance timing, scene travel, pointing, visible dish contact, two-hand presentation on hover or keyboard focus, and pointing toward Get directions. Scroll until a menu card is visible and pause to run the contact sequence. The test display shows a static smile when reduced motion is enabled, WebGL fails, or the visitor turns on the separate 3D dining table.
+## Interaction and alignment
 
-The director reads card bounds in viewport pixels and computes a bounded bend-plane IK pose. Before a dish pulse, the renderer projects the positioned index bone endpoint through its camera, then checks it against the current card rectangle. Contact is decorative and uses a standalone Web Animations transform. It never dispatches a click. Scrolling, dialogs, and unmounting cancel active effects. The scene uses demand rendering and the asset-free homepage does not load its WebGL chunk.
+Open `/?puppet=rig-test` on localhost to inspect the labeled skeleton. The route owns one calibration stage and suppresses the shared restaurant renderer. Public hosts ignore the query. Reduced motion and unavailable WebGL display a textual calibration status.
 
-## Production asset handoff
+| State | Behavior |
+| --- | --- |
+| IDLE | Rest with a gentle breathing cycle sampled at 8 Hz. |
+| OBSERVING | Turn the gaze toward the dish selected by pointer, touch, focus or viewport dwell. |
+| TRACKING | Move the body nearer the target and follow the current DOM position. |
+| ANTICIPATING | Lift the hand during the remainder of the configurable 650 ms dwell. |
+| REACHING | Extend the index finger along an eased arc, with shoulder, elbow, wrist and finger articulation. |
+| PRESENTING | Hold the pose. Highlight a dish only after the projected fingertip reaches its visible bounds within four CSS pixels. |
+| RETURNING | Blend the arms, head and gaze back to rest. |
 
-Supply an original or appropriately licensed GLB with this same character's custom hair, skin, shirt and proportions. Include one compatible hierarchy with a neutral rest pose, arm joints aligned with their child joints, and forearm twist and shoulder deformation tested under load. The test rig currently works in a planar bend space. A skinned asset needs local quaternion and bind-pose calibration, fingertip offsets, joint limits, collision volumes, and facial keys tuned to the actual artwork.
+The director measures the selected button, intersects it with the viewport, sticky header and its clipping ancestors, and maps the resulting contact point through an orthographic camera. It chooses the arm on the target side, clamps the body away from screen edges and preserves segment lengths outside the reachable envelope. Horizontal carousel motion and vertical scrolling release the current reach. When scrolling settles, the director prioritizes the focused visible dish and then chooses the visible target closest to the viewport center. It preserves native activation, keyboard focus and touch scrolling. Opening a modal hides and pauses the rig. Unmounting removes all observers, listeners, timers and target highlights.
 
-Run `node scripts/validate-puppet-glb.mjs /path/to/character.glb` to check the asset's named skinned joints, arm/finger parent chains, and eight facial target names. The script reports the exact names it expects. This structural check cannot verify deformation, character identity, licence, or visual quality.
+`src/components/puppet/host-timing.ts` specifies observation, tracking, dwell, reach, presentation, return and scroll-settle durations. Integrated pose testing covers DOM targeting, native activation, interrupted gestures and the projected index endpoint.
 
-After binding the asset, validate neutral and matching facial poses, grip occlusion against the hero, eye intent, fingers curling around a real edge, both-hand presentation, and contact on physical Android and iOS devices. The test rig provides timing and alignment evidence for the skeleton only.
+## Asset handoff
+
+Supply a commercially cleared hospitality character with a neutral bind pose, a skinned upper body and hands, clothing, physically based materials and idle, presentation and return clips. The validator reports its expected bilateral joint chains. Eye joints are optional. Face names and all supplied clips are inventoried. Retarget the solver to the model's bind-space rotations, calibrate wrist twist and finger offsets, blend clips, check shoulder deformation, and test in the lighting and camera of the approved setting.
+
+Run the following asset inventory before wiring a new model into the experience.
+
+```sh
+node scripts/validate-puppet-glb.mjs character.glb provenance.json
+```
+
+The optional sidecar records `author`, `source`, `license`, `rightsEvidence` and the exact file's `sha256`. Record the source or commission and the evidence of distribution rights in the asset manifest. The script checks a bound, weighted skin, named arm and finger chains, duplicate names, optional eyes and blend shapes. It inventories animation channels, texture formats and dimensions, materials and compression extensions. An incompatible skeleton or an invalid supplied provenance record sets a failing exit code. A human must review the license terms, deformation, realism and the render budget before shipping a model.

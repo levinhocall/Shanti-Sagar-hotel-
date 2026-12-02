@@ -1,0 +1,17 @@
+.dining-scene { padding-block: clamp(4.5rem,8vw,8rem); color: #f5eddf; background: #211914; }
+.dining-scene-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: clamp(1.5rem,3.5vw,3.6rem); }
+.dining-scene-heading .eyebrow, .dining-scene-heading h2 em { color: #e1b778; }
+.dining-scene-heading h2 { font: 500 clamp(3rem,6.2vw,6.4rem)/.95 var(--font-display, Georgia, serif); letter-spacing: -.055em; }
+.dining-scene-heading h2 em { font-weight: inherit; }
+.dining-scene-heading > p { color: #dfcdb6; max-width: 33ch; }
+.dining-photo-stage { position: relative; width: 100%; overflow: hidden; aspect-ratio: 2.08; background: radial-gradient(ellipse at 57% 32%, #94603f 0, #503323 42%, #241912 84%); }
+.dining-photo-stage > .dining-still { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 51% 56%; transition: opacity .55s ease; }
+.dining-photo-stage[data-immersive-ready="true"] { background: #39271b url('/images/v5/dining-surface.webp') center 57% / cover no-repeat; }
+.dining-photo-stage[data-immersive-ready="true"] > .dining-still { opacity: 0; }
+.dining-scene-figure figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #725c45; color: #d8c8b2; font-size: .84rem; }
+.dining-scene-figure figcaption a { display: inline-flex; align-items: center; min-height: 48px; text-decoration: underline; text-underline-offset: .3em; color: #f5eddf; }
+@media (max-width: 700px) {
+  .dining-scene-heading { display: grid; gap: 1rem; }
+  .dining-photo-stage { aspect-ratio: 1.02; }
+  .dining-photo-stage .dining-still { object-position: 62% center; }
+}

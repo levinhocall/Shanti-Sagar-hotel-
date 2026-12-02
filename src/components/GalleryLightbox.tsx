@@ -1,26 +1,34 @@
 import { ArrowsOut } from '@phosphor-icons/react';
-import { motion, useReducedMotion } from 'motion/react';
 import { GALLERY_ITEMS } from '../data/restaurantData';
 import type { Panel } from '../hooks/use-explorer';
 import { FoodImage } from './FoodImage';
 
 export function GalleryLightbox({ open }: { open: (panel: Panel, trigger: HTMLElement) => void }) {
-  const reduced = useReducedMotion();
   return (
-    <section id="gallery" className="section shell" tabIndex={-1} aria-labelledby="gallery-heading">
-      <div className="section-heading">
-        <div><p className="eyebrow">Photo gallery</p><h2 id="gallery-heading">A closer look.</h2></div>
-        <p>A gallery of illustrative food photography. Tap a photo for a larger view.</p>
-      </div>
-      <div className="gallery-grid">
-        {GALLERY_ITEMS.map(item => (
-          <motion.button className="gallery-card" key={item.id} aria-label={`Open gallery: ${item.title}`}
-            whileTap={reduced ? undefined : { scale: .985 }}
-            onClick={event => open({ kind: 'gallery', id: item.id }, event.currentTarget)}>
-            <FoodImage src={item.large ?? item.src.replace('.webp', '-900.webp')} alt="" loading="lazy" decoding="async" />
-            <span>{item.title}<ArrowsOut size={20} aria-hidden /></span>
-          </motion.button>
-        ))}
+    <section id="gallery" className="hospitality-gallery" tabIndex={-1} aria-labelledby="gallery-heading">
+      <div className="shell">
+        <header className="gallery-mast">
+          <div><p className="hospitality-kicker">Photo gallery</p><h2 className="hospitality-heading" id="gallery-heading">Through the <em>lens.</em></h2></div>
+          <p>A collection of food photographs and concept studies. Select a frame to explore.</p>
+        </header>
+        <div className="gallery-plates">
+          {GALLERY_ITEMS.map((item, index) => {
+            const small = item.large ? item.src : item.src.replace('.webp', '-480.webp');
+            const large = item.large ?? item.src.replace('.webp', '-900.webp');
+            return (
+              <button className="gallery-plate" key={item.id} aria-label={`Open gallery: ${item.title}${item.conceptOnly ? " · Concept art" : ""}`}
+                onClick={event => open({ kind: 'gallery', id: item.id }, event.currentTarget)}>
+                <span className="gallery-frame">
+                  <FoodImage src={small} srcSet={`${small} ${item.large ? 600 : 480}w, ${large} ${item.large ? 960 : 900}w`}
+                    sizes={index === 0 ? '(max-width: 700px) 92vw, 48vw' : '(max-width: 700px) 44vw, 24vw'}
+                    loading="lazy" decoding="async" alt="" />
+                  <span className="gallery-expand"><ArrowsOut size={18} aria-hidden /></span>
+                </span>
+                <span className="gallery-caption">{item.title}{item.conceptOnly && ' '}{item.conceptOnly && <small>Concept art</small>}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

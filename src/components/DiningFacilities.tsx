@@ -1,17 +1,21 @@
-import { BowlFood, Plant, UsersThree } from '@phosphor-icons/react';
-
-const features = [
-  { icon: Plant, title: 'Pure vegetarian', text: 'Shanti Sagar Pure Veg is listed as a vegetarian restaurant in Ulhasnagar.' },
-  { icon: BowlFood, title: 'South and North Indian', text: 'The public listing includes South Indian, North Indian, biryani and more.' },
-  { icon: UsersThree, title: 'Dining enquiries', text: 'Call the listed number to ask about seating, group visits and dietary needs before you go.' },
-];
+import { Plus } from '@phosphor-icons/react';
+import { RESTAURANT_INFO } from '../data/restaurantData';
 
 export function DiningFacilities() {
   return (
-    <section className="section shell dining-facilities" aria-labelledby="dining-heading">
-      <div className="section-heading"><h2 id="dining-heading">Dining at Shanti Sagar</h2></div>
-      <div className="feature-grid">
-        {features.map(({ icon: Icon, title, text }) => <article key={title}><Icon size={29} aria-hidden /><h3>{title}</h3><p>{text}</p></article>)}
+    <section className="dining-notes" aria-labelledby="dining-heading">
+      <div className="shell dining-notes-inner">
+        <h2 id="dining-heading" className="hospitality-heading">Before you dine</h2>
+        <div className="dining-questions">
+          <details>
+            <summary>What cuisines are listed?<Plus aria-hidden size={20} /></summary>
+            <p>The public menu includes South Indian, North Indian, Indo-Chinese and biryani selections. <a href={RESTAURANT_INFO.zomato + '/menu'} target="_blank" rel="noreferrer">View the listed menu</a>.</p>
+          </details>
+          <details>
+            <summary>Can I enquire about seating or dietary needs?<Plus aria-hidden size={20} /></summary>
+            <p>For group seating, accessibility, ingredients or allergy questions, <a href={`tel:${RESTAURANT_INFO.phone}`}>call the restaurant</a> before your visit.</p>
+          </details>
+        </div>
       </div>
     </section>
   );

@@ -16,7 +16,7 @@ async function mobileSwipe(page: Page, distance: number, point?: { x: number; y:
   } finally { await session.detach() }
 }
 
-test('the art of the plate scrolls through in both directions without pinning or GPU assets', async ({ page, isMobile, browserName }) => {
+test('the art of the plate keeps native scrolling reversible', async ({ page, isMobile, browserName }) => {
   const frames: string[] = []
   page.on('request', request => { if (request.url().includes('/paneer-frames/')) frames.push(request.url()) })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -48,9 +48,7 @@ test('the art of the plate scrolls through in both directions without pinning or
 test('vertical touch gestures on the 3D table continue scrolling the page', async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || !isMobile, 'Uses Chromium touch input on the Pixel 7 profile.')
   await page.goto('/#experience')
-  await page.getByRole('button', { name: 'Explore in 3D' }).click()
-  const stage = page.locator('.sculpture-stage')
-  await expect(stage).toHaveAttribute('data-render-ready', 'true', { timeout: 15_000 })
+  const stage = page.locator('[data-immersive="dining"]')
   await stage.evaluate(element => {
     window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - 150, behavior: 'instant' })
   })
@@ -66,17 +64,17 @@ test('story and chapter controls work with reduced motion', async ({ page }) => 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#food-stories')
   const scene = page.getByRole('region', { name: 'The art of the plate.' })
-  await scene.getByRole('button', { name: 'Grand Thali' }).click()
-  await expect(scene.locator('.food-cinema-line')).toHaveText('A Feast of Colours.')
+  await scene.getByRole('button', { name: 'Vegetables' }).click()
+  await expect(scene.locator('.food-cinema-line')).toHaveText('Colour around the rim.')
   await scene.getByRole('button', { name: 'Next', exact: true }).click()
-  await expect(scene.locator('.food-cinema-line')).toHaveText('Many Flavours. One Beautiful Experience.')
+  await expect(scene.locator('.food-cinema-line')).toHaveText('The finishing spoonful.')
   await scene.getByRole('button', { name: 'Previous', exact: true }).click()
-  await expect(scene.locator('.food-cinema-line')).toHaveText('A Feast of Colours.')
+  await expect(scene.locator('.food-cinema-line')).toHaveText('Colour around the rim.')
   await expect(scene.locator('canvas')).toHaveCount(0)
 })
 
 test('a missing feature photograph leaves the chapter and menu link usable', async ({ page }) => {
-  await page.route('**/paneer-*.webp', route => route.abort())
+  await page.route('**/images/v4/thali-*.webp', route => route.abort())
   await page.goto('/#food-stories')
   const scene = page.getByRole('region', { name: 'The art of the plate.' })
   await expect(scene.getByRole('img')).toContainText('Image unavailable')

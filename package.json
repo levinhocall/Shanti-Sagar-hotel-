@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && NODE_ENV=production node scripts/render-cover.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "playwright test",
@@ -13,10 +13,12 @@
     "test:prod": "PLAYWRIGHT_PRODUCTION=1 playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",
     "@phosphor-icons/react": "^2.1.10",
     "@react-three/fiber": "^8.18.0",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.74.0",
     "motion": "^14.14.0",
     "react": "^18.3.1",
