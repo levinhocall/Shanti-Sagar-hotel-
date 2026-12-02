@@ -41,8 +41,8 @@ test('local calibration respects reduced motion and denied WebGL; native navigat
   const fallback = page.locator('[data-puppet-mode="fallback"]');
   await expect(fallback).toContainText('reduced motion');
   await expect(page.locator('canvas')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Explore Menu' }).click();
-  await expect(page).toHaveURL(/#menu$/);
+  await page.getByRole('link', { name: 'View Menu' }).click();
+  await expect(page).toHaveURL(/#delivery-menu$/);
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (...args: Parameters<typeof original>) {

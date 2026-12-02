@@ -82,6 +82,7 @@
 @media(max-width:699px) {
   .arrival-film__camera { transform-origin: 58% 51%; }
   .arrival-film__crop { left:43%; }
+  .arrival-film__crop img { filter:none; }
   .arrival-film__copy h1 { font-size:clamp(3.15rem,12vw,5.1rem); max-width:11ch; }
 }
 

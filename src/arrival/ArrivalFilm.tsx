@@ -63,7 +63,7 @@ export function ArrivalFilm({ shot, brand = 'Shanti Sagar', headline = 'An extra
       const mobile = innerWidth < 700
       scene.style.setProperty('--cam-x', `${between(left.x, right.x, e) * (mobile ? .55 : 1)}%`)
       scene.style.setProperty('--cam-y', `${between(left.y, right.y, e)}%`)
-      scene.style.setProperty('--cam-zoom', String(between(left.zoom, right.zoom, e)))
+      scene.style.setProperty('--cam-zoom', String(1 + (between(left.zoom, right.zoom, e) - 1) * (mobile ? .50 : 1)))
       scene.style.setProperty('--cam-roll', `${between(left.roll, right.roll, e)}deg`)
       scene.style.setProperty('--film-t', String(p))
       scene.style.setProperty('--reveal', String(smooth((p - .59) / .24)))
