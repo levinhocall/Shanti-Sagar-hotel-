@@ -67,18 +67,18 @@ test('local seven-state rig tracks actual dish bounds, touches with its projecte
   await expect(rig).toHaveAttribute('data-phase', 'IDLE');
   const dish = page.locator('[data-puppet-target="dish"]').first();
   await rig.evaluate(node => {
-    const states = new Set([node.getAttribute('data-phase')]);
+    const states = [node.getAttribute('data-phase')];
     new MutationObserver(() => {
-      states.add(node.getAttribute('data-phase'));
-      node.setAttribute('data-observed', Array.from(states).join(' '));
+      const phase = node.getAttribute('data-phase');
+      if (states.at(-1) !== phase) states.push(phase);
+      node.setAttribute('data-observed', states.join(' '));
     }).observe(node, { attributes: true, attributeFilter: ['data-phase'] });
   });
   await dish.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(rig).toHaveAttribute('data-input', 'scroll');
   await expect(page.locator('[data-puppet-contact="true"]')).toHaveCount(1, { timeout: 10000 });
   await expect(rig).toHaveAttribute('data-contact-error', /^([0-3]\.\d\d|4\.00)$/);
-  await expect(rig).toHaveAttribute('data-observed', /IDLE OBSERVING TRACKING ANTICIPATING REACHING PRESENTING/);
-  await expect(rig).toHaveAttribute('data-observed', /RETURNING/);
+  await expect(rig).toHaveAttribute('data-observed', /IDLE(?: RETURNING)? OBSERVING TRACKING ANTICIPATING REACHING PRESENTING RETURNING IDLE/);
   await expect(rig).toHaveAttribute('data-phase', 'IDLE');
   if (isMobile) await dish.tap();
   else await dish.focus();
