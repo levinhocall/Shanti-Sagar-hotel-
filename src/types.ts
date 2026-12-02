@@ -6,7 +6,8 @@ export interface DishItem {
   subtitle: string;
   description: string;
   gallery: string[];
-  visual?: { card: string; large: string; alt: string };
+  detail: { x: number; y: number; label: string; note: string };
+  visual: { card: string; large: string; alt: string };
 }
 
 export interface GalleryItem {

@@ -5,7 +5,7 @@ if (!url || !url.startsWith('https://')) throw new Error('Pass the actual public
 if (!/^[a-f0-9]{40}$/.test(expectedCommit ?? '')) throw new Error('Pass the full expected git commit SHA')
 const marker = await globalThis.fetch(new URL('/release.json', url), { cache: 'no-store' })
 assert.equal(marker.status, 200)
-assert.deepEqual(await marker.json(), { commit: expectedCommit, design: 'cinematic-v4' })
+assert.deepEqual(await marker.json(), { commit: expectedCommit, design: 'immersive-3d' })
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const results = []
 try {
@@ -16,7 +16,7 @@ try {
     const response = await page.goto(url)
     assert.equal(response.status(), 200)
     await page.getByRole('heading', { level: 1 }).waitFor()
-    assert.equal(await page.locator('main').getAttribute('data-design-version'), 'cinematic-v4')
+    assert.equal(await page.locator('main').getAttribute('data-design-version'), 'immersive-3d')
     assert.match(await page.title(), /Shanti Sagar/)
     if (mobile) {
       for (const width of [360, 393, 412]) {
@@ -26,12 +26,10 @@ try {
       await page.getByRole('button', { name: 'Open navigation' }).click()
       await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: /Menu/ }).click()
     }
-    const menu = page.getByRole('region', { name: 'What are you craving?' })
-    await menu.getByRole('button', { name: 'Conveyor view' }).click()
-    const conveyor = page.getByRole('region', { name: 'The rolling table' })
-    await expect(conveyor.getByRole('button', { name: 'Paneer curry' })).toBeVisible()
-    await menu.getByRole('button', { name: 'Grid view' }).click()
-    const card = page.getByRole('button', { name: /Paneer curry/i })
+    const menu = page.getByRole('region', { name: 'The dish collection.' })
+    await menu.locator('[data-dish-id="paneer-curry"]').click()
+    await expect(menu.locator('[data-immersive="menu"]')).toHaveAttribute('data-dish', 'paneer-curry')
+    const card = menu.getByRole('button', { name: 'View dish details' })
     await card.click()
     await page.getByRole('dialog').waitFor({ state: 'visible' })
     assert.match(page.url(), /dish=paneer-curry/)
@@ -43,15 +41,20 @@ try {
     assert.match(page.url(), /gallery=dosa/)
     await page.getByRole('button', { name: 'Close gallery' }).click()
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
-    if (!mobile) {
-      await page.getByRole('button', { name: 'Explore in 3D', exact: true }).click()
-      await page.locator('.scene-host canvas').waitFor({ state: 'visible', timeout: 20000 })
-      await expect.poll(() => page.locator('.scene-host canvas').evaluate(canvas => { const gl = canvas.getContext('webgl2') || canvas.getContext('webgl'); return !!gl?.getParameter(gl.CURRENT_PROGRAM) })).toBe(true)
-      await expect(page.locator('.sculpture-stage')).toHaveAttribute('data-render-ready', 'true')
-      await page.getByRole('button', { name: 'Return to still life' }).click()
+    if (mobile) {
+      await expect(page.getByRole('navigation', { name: 'Restaurant quick actions' })).toBeVisible()
+      await expect(page.locator('.immersive-world canvas')).toHaveCount(0)
+    } else {
+      const canvas = page.locator('.immersive-world canvas')
+      for (const scene of ['hero', 'plate', 'menu', 'dining', 'hero']) {
+        const stage = page.locator(`[data-immersive="${scene}"]`)
+        await stage.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        await expect(stage).toHaveAttribute('data-immersive-ready', 'true', { timeout: 20000 })
+        await expect(canvas).toHaveCount(1)
+      }
     }
     assert.deepEqual(errors, [])
-    results.push({ device: mobile ? 'Android-size Chromium, 360/393/412px' : 'Desktop Chromium + software WebGL', result: 'passed', checks: ['public HTTP 200', 'dish opens', 'on-screen Back closes', 'focus returns', 'gallery advances', mobile ? 'mobile menu and widths' : '3D loads'] })
+    results.push({ device: mobile ? 'Android-size Chromium, 360/393/412px' : 'Desktop Chromium + software WebGL', result: 'passed', checks: ['public HTTP 200', 'dish opens', 'on-screen Back closes', 'focus returns', 'gallery advances', mobile ? 'mobile menu and widths' : 'one shared WebGL canvas renders all four scenes'] })
     await context.close()
   }
   console.log(JSON.stringify({ url, commit: expectedCommit, results }, null, 2))

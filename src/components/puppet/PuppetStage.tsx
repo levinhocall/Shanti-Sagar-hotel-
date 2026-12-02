@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { Bone, Group } from 'three';
 import { startPuppetDirector } from './puppet-director';
 import { ARM_LENGTHS, distance, shoulderOf, solveArm, viewportToWorld } from './puppet-rig';
@@ -42,22 +42,30 @@ function Finger({ number, x, y, thumb = false }: { number: number; x: number; y:
   </bone>;
 }
 
-function applyFingerPose(wrist: Bone, grip: Gesture) {
-  for (let finger = 0; finger < 5; finger++) {
-    for (let joint = 0; joint < 3; joint++) {
-      const bone = wrist.getObjectByName(`finger-${finger}-${joint}`);
-      if (!bone) continue;
-      const extended = (grip === 'point' && finger === 0) || (grip === 'thumb' && finger === 4) || grip === 'wave';
-      bone.rotation.x = extended ? 0 : (grip === 'grip' ? .76 : grip === 'present' ? .26 : .55) * (joint === 0 ? .58 : 1);
-      bone.rotation.z = finger === 4 && joint === 0 ? -.65 : 0;
-    }
-  }
+type ArmJoints = { upper: Bone; forearm: Bone; wrist: Bone; fingers: Bone[][] };
+
+function bindArm(upper: Bone): ArmJoints {
+  const forearm = upper.getObjectByName('forearm') as Bone;
+  const wrist = forearm.getObjectByName('wrist') as Bone;
+  const fingers = Array.from({length: 5}, (_, digit) =>
+    Array.from({length: 3}, (_, segment) => wrist.getObjectByName(`finger-${digit}-${segment}`) as Bone));
+  return { upper, forearm, wrist, fingers };
 }
 
-function applyArm(upper: Bone, pose: Pose, side: Side, size: { width: number; height: number }) {
-  const forearm = upper.getObjectByName('forearm') as Bone;
-  const wrist = upper.getObjectByName('wrist') as Bone;
-  if (!forearm || !wrist) return;
+function applyFingerPose(fingers: Bone[][], grip: Gesture, dt: number) {
+  fingers.forEach((joints, digit) => {
+    const extended = grip === 'point' && digit === 0;
+    const curl = extended ? 0 : grip === 'point' ? .72 : .34;
+    joints.forEach((bone, segment) => {
+      const goal = curl * (segment === 0 ? .58 : 1);
+      bone.rotation.x = MathUtils.damp(bone.rotation.x, goal, 18, dt);
+      bone.rotation.z = digit === 4 && segment === 0 ? -.65 : 0;
+    });
+  });
+}
+
+function applyArm(joints: ArmJoints, pose: Pose, side: Side, size: { width: number; height: number }, dt: number) {
+  const { upper, forearm, wrist } = joints;
   upper.visible = !pose.hidden;
   const solved = solveArm(shoulderOf(pose, side), side === 1 ? pose.right : pose.left, side, pose.scale);
   const shoulder = viewportToWorld(solved.shoulder, size);
@@ -69,17 +77,19 @@ function applyArm(upper: Bone, pose: Pose, side: Side, size: { width: number; he
   upper.rotation.z = first;
   forearm.rotation.z = second - first;
   wrist.rotation.z = solved.angle - second;
-  const grip = side === 1 ? pose.grip :
-    pose.grip === 'wave' ? 'grip' : pose.grip === 'point' || pose.grip === 'thumb' ? 'rest' : pose.grip;
-  if (wrist.userData.grip !== grip) {
-    wrist.userData.grip = grip;
-    applyFingerPose(wrist, grip);
-  }
+  const grip = side === pose.hand ? pose.grip : 'rest';
+  // Twist about the index ray without pushing the fingertip off its target.
+  wrist.rotation.order = 'ZYX';
+  wrist.rotation.y = MathUtils.damp(wrist.rotation.y, grip === 'point' ? side * .22 : 0, 12, dt);
+  applyFingerPose(joints.fingers, grip, dt);
 }
 
 function Arm({ actor, side, upper }: { actor: FrameRef; side: Side; upper: RefObject<Bone> }) {
-  useFrame(({ size }) => {
-    if (upper.current && actor.current) applyArm(upper.current, actor.current, side, size);
+  const joints = useRef<ArmJoints | null>(null);
+  useFrame(({ size }, dt) => {
+    if (!upper.current || !actor.current) return;
+    joints.current ??= bindArm(upper.current);
+    applyArm(joints.current, actor.current, side, size, dt);
   });
   return <bone ref={upper} visible={false}>
     <Pin radius={5} />
@@ -106,17 +116,19 @@ function Arm({ actor, side, upper }: { actor: FrameRef; side: Side; upper: RefOb
 function HeadGuide({ actor }: { actor: FrameRef }) {
   const root = useRef<Group>(null);
   const gaze = useRef<Group>(null);
-  useFrame(({ size }) => {
+  useFrame(({ size }, dt) => {
     const pose = actor.current;
     if (!root.current || !gaze.current || !pose) return;
-    root.current.visible = !pose.hidden && !pose.hideHead;
+    root.current.visible = !pose.hidden;
     const point = viewportToWorld(pose.anchor, size);
     root.current.position.set(point.x, point.y, -7);
     root.current.scale.setScalar(pose.scale);
+    root.current.rotation.y = MathUtils.clamp((pose.gaze.x - pose.anchor.x) / 240, -.35, .35);
+    root.current.rotation.x = MathUtils.clamp((pose.gaze.y - pose.anchor.y) / 370, -.18, .22);
     root.current.rotation.z = pose.tilt;
     gaze.current.position.x = Math.max(-11, Math.min(11, (pose.gaze.x - pose.anchor.x) / 9));
     gaze.current.position.y = Math.max(-9, Math.min(9, (pose.anchor.y - pose.gaze.y) / 12));
-    gaze.current.scale.setScalar(pose.phase === 'surprise' ? 1.35 : 1);
+    gaze.current.scale.setScalar(MathUtils.damp(gaze.current.scale.x, pose.phase === 'OBSERVING' ? 1.12 : 1, 12, dt));
   });
   return <group ref={root} visible={false}>
     <mesh>
@@ -152,11 +164,11 @@ function Scene({ invalidateStatus, onFailure }: SceneProps) {
     invalidateStatus(pose, error);
     invalidate();
   }, (pose, point) => {
-    const arm = right.current;
+    const arm = pose.hand === 1 ? right.current : left.current;
     const indexTip = arm?.getObjectByName('index-tip');
     if (!arm || !indexTip) return null;
     const { size, camera } = get();
-    applyArm(arm, pose, 1, size);
+    applyArm(bindArm(arm), pose, pose.hand, size, 0);
     const projected = indexTip.getWorldPosition(new Vector3()).project(camera);
     return distance({ x: (projected.x + 1) * size.width / 2, y: (1 - projected.y) * size.height / 2 }, point);
   }), [get, invalidate, invalidateStatus]);

@@ -1,17 +1,32 @@
-import { ArrowUp, Plant } from '@phosphor-icons/react';
+import { BookOpen, NavigationArrow, Phone, ShoppingBag } from '@phosphor-icons/react';
+import { DIRECTIONS, RESTAURANT_INFO } from '../data/restaurantData';
+import { BrandLotus } from './BrandLotus';
 
 export function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="hospitality-footer">
       <div className="shell">
-        <div className="footer-top">
-          <a className="brand" href="#home"><span className="brand-mark"><Plant size={23} aria-hidden /></span><span>Shanti Sagar<small>Pure Veg</small></span></a>
-          <nav aria-label="Footer navigation"><a href="#menu">Sample menu</a><a href="#gallery">Gallery</a><a href="#location">Visit & contact</a><a href="/licenses/food-photography.html">Photography credits</a></nav>
-          <a className="text-link" href="#home">Back to top <ArrowUp size={18} aria-hidden /></a>
+        <div className="footer-nameplate">
+          <a className="footer-signature" href="#home" aria-label="Shanti Sagar Pure Veg, back to top">
+            <BrandLotus /><span>Shanti Sagar <small>Pure Veg</small></span>
+          </a>
+          <nav aria-label="Footer navigation">
+            <a href="#menu">Sample menu</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#location">Visit &amp; contact</a>
+          </nav>
         </div>
-        <p className="footer-title" aria-hidden>Shanti Sagar</p>
-        <p className="footer-note">Independent website concept. Sample dishes, AI concept imagery and stock photos are illustrative. Contact details link to public listings.</p>
+        <div className="footer-colophon">
+          <p>Independent website concept. Sample dishes, stock photographs and AI concept art are illustrative. Business details come from public listings.</p>
+          <a href="/licenses/food-photography.html">Photography credits</a>
+        </div>
       </div>
+      <nav className="mobile-dining-actions" aria-label="Restaurant quick actions">
+        <a href="#menu"><BookOpen size={19} aria-hidden />Menu</a>
+        <a href={`tel:${RESTAURANT_INFO.phone}`}><Phone size={19} aria-hidden />Call</a>
+        <a href={DIRECTIONS} target="_blank" rel="noreferrer"><NavigationArrow size={19} aria-hidden />Directions</a>
+        <a href={RESTAURANT_INFO.orderUrl} target="_blank" rel="noreferrer"><ShoppingBag size={19} aria-hidden />Order</a>
+      </nav>
     </footer>
   );
 }

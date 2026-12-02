@@ -1,6 +1,8 @@
 export type Point = { x: number; y: number };
 export type Side = -1 | 1;
-export type Gesture = 'grip' | 'rest' | 'point' | 'present' | 'thumb' | 'wave';
+export type Gesture = 'rest' | 'point' | 'present';
+export type HostState = 'IDLE' | 'OBSERVING' | 'TRACKING' | 'ANTICIPATING' | 'REACHING' | 'PRESENTING' | 'RETURNING';
+export type HostInput = 'scroll' | 'pointer' | 'focus' | 'touch';
 export type ArmPose = { shoulder: Point; elbow: Point; wrist: Point; tip: Point; angle: number; reachable: boolean };
 
 export const ARM_LENGTHS = { upper: 72, forearm: 64, finger: 29 } as const;
@@ -48,16 +50,17 @@ export function solveArm(shoulder: Point, target: Point, side: Side, scale: numb
 }
 
 export type Pose = {
-  phase: 'entrance' | 'idle' | 'travel' | 'surprise' | 'look' | 'reach' | 'contact' | 'present' | 'approve' | 'happy' | 'recover';
+  phase: HostState;
+  targetId?: string;
+  input?: HostInput;
+  hand: Side;
   anchor: Point;
   left: Point;
   right: Point;
   gaze: Point;
   scale: number;
   tilt: number;
-  direction?: "up" | "down";
   grip: Gesture;
-  hideHead?: boolean;
   hidden?: boolean;
 };
 
@@ -67,7 +70,7 @@ export function shoulderOf(pose: Pose, side: Side): Point {
 
 export function restingPose(anchor: Point, scale: number): Pose {
   return {
-    phase: 'idle', anchor, scale, tilt: 0, grip: 'rest',
+    phase: 'IDLE', hand: 1, anchor, scale, tilt: 0, grip: 'rest',
     left: { x: anchor.x - 68 * scale, y: anchor.y + 77 * scale },
     right: { x: anchor.x + 68 * scale, y: anchor.y + 77 * scale },
     gaze: { x: anchor.x, y: anchor.y + 75 * scale },

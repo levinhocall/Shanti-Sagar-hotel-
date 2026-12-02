@@ -1,0 +1,151 @@
+/* The cover and masthead share the same trim, like two pages of one edition. */
+.cover-masthead, .dining-cover {
+  --cover-bg: #191410;
+  --cover-cream: #f5eddf;
+  --cover-gold: #dfb771;
+  --cover-width: min(calc(100% - clamp(48px, 10vw, 160px)), 1520px);
+  color: var(--cover-cream);
+  background: var(--cover-bg);
+}
+.cover-masthead { position: sticky; z-index: 15; top: 0; border-bottom: 1px solid #dac19738; }
+.cover-navigation, .cover-layout { width: var(--cover-width); margin-inline: auto; }
+.cover-navigation { display: flex; min-height: 76px; justify-content: space-between; align-items: center; gap: 28px; }
+.cover-brand { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; }
+.cover-brand > svg { flex: none; width: 43px; height: 43px; color: var(--cover-gold); }
+.cover-brand > span { font: 500 1.9rem/.9 var(--font-display, Georgia, serif); letter-spacing: -.045em; }
+.cover-brand small { display: block; margin-top: 7px; color: var(--cover-gold); font: 600 .66rem/1 var(--font-body, sans-serif); text-transform: uppercase; letter-spacing: .26em; }
+.cover-desktop-links { display: flex; gap: clamp(20px,2.5vw,42px); }
+.cover-desktop-links a, .cover-nav-visit, .cover-menu-toggle { min-height: 44px; display: inline-flex; align-items: center; }
+.cover-desktop-links a { position: relative; color: #e2d7c8; font-size: .875rem; }
+.cover-desktop-links a::after { content: ''; position: absolute; bottom: 5px; left: 0; width: 100%; height: 1px; background: var(--cover-gold); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+.cover-desktop-links a:is(:hover,:focus-visible,[aria-current])::after { transform: scaleX(1); }
+.cover-nav-actions { display: flex; gap: 10px; align-items: center; }
+.cover-nav-visit { border: 1px solid #a4895d; color: var(--cover-gold); padding: 8px 19px; gap: 8px; font-size: .875rem; }
+.cover-nav-visit:hover { background: #c89b5014; }
+.cover-menu-toggle { width: 44px; justify-content: center; display: none; color: var(--cover-cream); }
+.cover-menu { background: var(--cover-bg); color: var(--cover-cream); }
+.cover-menu .menu-dialog-head { color: var(--cover-cream); }
+.cover-menu nav a { font: 400 clamp(1.5rem,4.7vmin,2.7rem)/1 var(--font-display, Georgia, serif); border-bottom: 1px solid #f5eddf38; }
+.cover-menu :focus-visible, .cover-masthead :focus-visible, .dining-cover :focus-visible { outline-color: #edc880; }
+.dining-cover, .cover-shot { position: relative; }
+.cover-shot { overflow: clip; }
+.cover-layout { position: relative; z-index: 2; display: flex; flex-flow: column; min-height: clamp(570px, calc(87svh - 76px), 800px); pointer-events: none; }
+.cover-plate { position: absolute; inset: 0 0 0 24%; overflow: hidden; }
+.cover-camera { position: absolute; inset: -10px -8px -12px; }
+.cover-camera-arrival { position: absolute; inset: 0; animation: cover-lens 1.8s cubic-bezier(.17,.71,.26,1) both; }
+.cover-photograph, .cover-camera picture { display: block; width: 100%; height: 100%; }
+.cover-photograph { object-fit: cover; object-position: center center; }
+.cover-vignette { position: absolute; inset: 0; background: linear-gradient(90deg,#191410 0%,#191410e8 8%,#191410ad 22%,#19141035 45%,transparent 65%), linear-gradient(0deg,#191410bd,transparent 20%); }
+.cover-steam { position: absolute; top: 14%; left: 43%; width: 18%; height: 29%; opacity: .67; }
+.cover-steam i { position: absolute; bottom: 0; width: 38%; height: 75%; border-radius: 50%; border-left: 5px solid #f4e4c876; filter: blur(5px); opacity: 0; animation: cover-steam 5.8s linear infinite; }
+.cover-steam i:nth-child(2) { left: 33%; animation-delay: -3.6s; }
+.cover-steam i:nth-child(3) { left: 62%; animation-delay: -1.6s; }
+.dining-cover[data-visible="false"] .cover-steam i { animation-play-state: paused; }
+.cover-relief, .cover-relief canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.cover-copy { margin-block: auto; padding-block: clamp(65px,8.5vh,110px) 36px; width: fit-content; max-width: 59%; }
+.cover-kicker, .cover-scroll, .cover-dish-name small { font: 600 .72rem/1.5 var(--font-body,sans-serif); letter-spacing: .17em; text-transform: uppercase; }
+.cover-kicker { display: flex; align-items: center; gap: 14px; color: var(--cover-gold); margin-bottom: clamp(20px,3.2vh,36px); }
+.cover-kicker span { width: 33px; height: 1px; background: #c89b50; position: relative; }
+.cover-kicker span::after { content: ''; position: absolute; right: -1px; top: -2px; width: 5px; height: 5px; transform: rotate(45deg); background: #c89b50; }
+.cover-copy h1 { font: 400 clamp(5.6rem,8.5vw,10rem)/.88 var(--font-display,Georgia,serif); letter-spacing: -.053em; color: var(--cover-cream); text-wrap: initial; }
+.cover-copy h1 em { font-weight: 400; color: #deae68; }
+.cover-intro { max-width: 355px; margin: clamp(22px,3.2vh,36px) 0 25px; color: #e2d6c6; font-size: 1rem; line-height: 1.7; }
+.cover-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.cover-actions a, .cover-scroll, .cover-depth { pointer-events: auto; }
+.cover-primary, .cover-secondary { display: inline-flex; min-height: 48px; gap: 9px; padding: 10px 20px; justify-content: center; align-items: center; font-size: .875rem; font-weight: 650; border: 1px solid transparent; transition: background .24s, border-color .24s; }
+.cover-primary { background: #dfb571; color: #24180e; }
+.cover-primary:hover { background: #efd094; }
+.cover-secondary { border-color: #a58d715e; color: #f5eddf; background: #1914105c; }
+.cover-secondary:hover { background: #3d3126; border-color: #a58d71; }
+.cover-colophon { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; padding-block: 14px 25px; }
+.cover-scroll { display: inline-flex; align-items: center; gap: 11px; color: #d9c8af; font-size: .66rem; min-height: 44px; }
+.cover-scroll span, .cover-depth { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #bda78377; border-radius: 50%; transition: background .24s; }
+.cover-scroll:hover span, .cover-depth:hover, .cover-depth[aria-pressed="true"] { background: #715b3b90; }
+.cover-caption { display: flex; align-items: center; gap: 13px; color: #f6ecdc; padding: 4px 0; }
+.cover-dish-name { font: italic 500 1.5rem/1 var(--font-display,Georgia,serif); text-shadow: 0 1px 5px #191410; }
+.cover-dish-name small { display: block; color: #f2dec2; font-size: .65rem; letter-spacing: .12em; margin-top: 4px; }
+.cover-depth { position: relative; height: 44px; width: 44px; color: #fff1dc; background: #19141077; }
+@keyframes cover-lens { from { transform: scale(1.045); } to { transform: scale(1); } }
+@keyframes cover-steam { 0% { opacity: 0; transform: translateY(12%) scale(.5) rotate(-14deg); } 35% { opacity: .32; } 100% { opacity: 0; transform: translateY(-49%) scale(1.15) rotate(18deg); } }
+@media (max-width: 999px) {
+  .cover-desktop-links { display: none; }
+  .cover-menu-toggle { display: inline-flex; }
+  .cover-navigation { min-height: 64px; gap: 6px; }
+  .cover-copy h1 { font-size: clamp(4.5rem,9.6vw,6.2rem); }
+  .cover-intro { max-width: 290px; }
+  .cover-layout { min-height: clamp(540px,75svh,700px); }
+}
+@media (max-width: 700px) {
+  .cover-masthead, .dining-cover { --cover-width: calc(100% - 40px); }
+  .cover-brand { gap: 7px; }
+  .cover-brand > svg { width: 32px; height: 32px; }
+  .cover-brand > span { font-size: 1.5rem; }
+  .cover-brand small { margin-top: 5px; font-size: .58rem; }
+  .cover-nav-actions { gap: 2px; }
+  .cover-nav-visit { padding: 6px 10px; font-size: .8rem; min-height: 44px; }
+  .cover-layout { min-height: 0; display: grid; grid-template-rows: auto clamp(183px,58vw,340px) auto; }
+  .cover-copy { max-width: none; padding: 36px 0 0; }
+  .cover-kicker { font-size: .69rem; margin-bottom: 16px; }
+  .cover-copy h1 { font-size: clamp(3.75rem,14.9vw,6rem); line-height: .86; }
+  .cover-intro { max-width: min(85vw,380px); font-size: .94rem; margin: 14px 0 16px; line-height: 1.48; }
+  .cover-actions { gap: 8px; }
+  .cover-actions a { padding: 8px 12px; font-size: .82rem; min-height: 44px; }
+  .cover-plate { inset: auto 0 0; height: calc(clamp(183px,58vw,340px) + 82px); }
+  .cover-vignette { background: linear-gradient(180deg,#191410 1%,#191410ac 7%,transparent 25%,transparent 70%,#191410ce 97%); }
+  .cover-camera { inset: 0 -3px; }
+  .cover-photograph { object-position: 50% 54%; }
+  .cover-colophon { grid-row: 3; padding: 2px 0 9px; align-items: center; }
+  .cover-scroll { font-size: .58rem; gap: 7px; }
+  .cover-scroll span { width: 25px; height: 25px; }
+  .cover-dish-name { font-size: 1.17rem; }
+  .cover-dish-name small { font-size: .58rem; }
+  .cover-caption { gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-camera-arrival, .cover-steam i { animation: none; }
+}
+@media (max-width: 360px) {
+  .cover-masthead { --cover-width: calc(100% - 24px); }
+  .cover-brand > span, .cover-nav-visit, .cover-dish-name, .cover-scroll { white-space: nowrap; }
+  .cover-brand > span { font-size: 1.35rem; }
+  .cover-actions { gap: 7px; }
+  .cover-actions a { padding-inline: 9px; gap: 5px; font-size: .77rem; }
+  .cover-actions a svg { width: 14px; }
+  .cover-scroll { font-size: .56rem; letter-spacing: .07em; }
+  .cover-dish-name { font-size: 1.07rem; }
+  .cover-colophon { gap: 6px; }
+  .cover-caption { gap: 3px; }
+}
+@media (max-width: 700px) {
+  .cover-camera-arrival { animation: none; }
+}
+
+.immersive-world { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.immersive-world canvas { display: block; width: 100%; height: 100%; }
+.dining-cover { isolation: auto; }
+.dining-cover .cover-layout { z-index: 3; }
+.cover-plate[data-immersive-ready="true"] {
+  background: #251910 url('/images/v5/dining-surface.webp') center center / cover no-repeat;
+}
+.cover-plate .cover-camera { transition: opacity .4s ease; }
+.cover-plate[data-immersive-ready="true"] .cover-camera { opacity: 0; }
+@media (min-width: 701px) {
+  .dining-cover .cover-plate { left: 32%; }
+}
+
+/* A short native-scroll camera run: no scroll interception, and no extra
+   travel when the photographic or reduced-motion version is in use. */
+.cover-plate[data-immersive-ready="true"] {
+  background: radial-gradient(ellipse at 60% 48%, #571f25 0%, #251b20 45%, #141216 78%);
+}
+.cover-vignette { background: linear-gradient(90deg,#191410 0%,#191410e8 8%,#19141088 30%,transparent 62%), linear-gradient(0deg,#191410b8,transparent 24%); }
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .cover-shot { display: grid; grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .cover-shot:has(.cover-plate[data-immersive-ready="true"]) { min-height: calc(max(570px, 100svh - 76px) + 48svh); }
+  .dining-cover .cover-plate, .dining-cover .cover-layout { grid-area: 1 / 1; position: sticky; top: 76px; align-self: start; }
+  .dining-cover .cover-plate { inset: 76px auto auto; justify-self: end; width: 59%; height: max(570px, calc(100svh - 76px)); }
+  .cover-layout { min-height: max(570px, calc(100svh - 76px)); }
+}
+@media (max-width: 700px) {
+  .cover-vignette { background: linear-gradient(180deg,#191410 1%,#191410ac 7%,transparent 25%,transparent 70%,#191410ce 97%); }
+}

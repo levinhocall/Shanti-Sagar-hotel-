@@ -23,7 +23,7 @@ export default defineConfig({
       name: 'release-revision',
       apply: 'build',
       generateBundle() {
-        this.emitFile({ type: 'asset', fileName: 'release.json', source: JSON.stringify({ commit: buildCommit(), design: 'cinematic-v4' }) });
+        this.emitFile({ type: 'asset', fileName: 'release.json', source: JSON.stringify({ commit: buildCommit(), design: 'immersive-3d' }) });
       },
     },
   ],
