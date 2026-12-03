@@ -22,7 +22,7 @@
 .plate-chapter-stack { display: grid; }
 .food-study-chapter { grid-area: 1 / 1; min-height: 185px; }
 .food-study-chapter[aria-hidden="true"] { visibility: hidden; }
-.plate-index { color: #815328; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin: .2rem 0 1rem; }
+.plate-index { color: #6f4522; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin: .2rem 0 1rem; }
 .food-study-chapter h3 { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: clamp(2.4rem, 4vw, 4.3rem); line-height: 1; letter-spacing: -.05em; }
 .food-study-chapter > p:last-child { color: #614d40; margin-top: 1rem; font-size: 1rem; line-height: 1.65; max-width: 37ch; }
 .food-study-actions, .food-study-actions > div { display: flex; align-items: center; gap: .5rem; }
@@ -32,7 +32,7 @@
 .food-study-actions a, .table-dish-detail { font-size: .875rem; text-decoration-color: #9c805f; text-underline-offset: .35em; }
 @media (prefers-reduced-motion: no-preference) {
   .food-study-chapter[aria-hidden="false"] { animation: plate-typeset .4s ease-out both; }
-  @keyframes plate-typeset { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes plate-typeset { from { opacity: .9; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 }
 @media (max-width: 760px) {
   .plate-heading { display: grid; gap: 1rem; }
