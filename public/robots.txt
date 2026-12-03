@@ -1,3 +1,4 @@
+# Demo deployment: keep the site out of search results until the owner
+# authorises indexing. `index.html` carries the matching `noindex` meta tag.
 User-agent: *
-Allow: /
-Sitemap: https://shanti-sagar-hotel.meetatiwari47.workers.dev/sitemap.xml
+Disallow: /
