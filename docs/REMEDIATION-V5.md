@@ -15,28 +15,37 @@ still real defects in V5.
 
 ## Confirmed defects fixed here
 
-### 1. Google Maps was blocked in production (high)
+### 1. Map embed was not permitted by the deployed CSP (high)
 
-The deployed CSP had no `frame-src` directive, so frames fell back to
-`default-src 'self'` and the Google Maps iframe could never load. Verified
-against the live Worker before the fix:
+The deployed CSP had no `frame-src` directive, so any frame fell back to
+`default-src 'self'`:
 
 ```text
 content-security-policy: default-src 'self'; …; frame-ancestors 'none'; …
-# no frame-src → https://www.google.com/maps iframe blocked
+# no frame-src → a Google Maps embed would be blocked
 ```
 
-`security/headers.config.mjs` now declares an explicit two-origin allow-list
-(`https://www.google.com`, `https://maps.google.com`) with no wildcard, and
-`public/_headers` / `vercel.json` are generated from it.
+V5 currently links out to Google Maps instead of embedding it, so no live iframe
+was broken; the stylesheet still defines the `.map-stage iframe` contract. The
+policy now declares an explicit two-origin allow-list (`https://www.google.com`,
+`https://maps.google.com`) with no wildcard, and `public/_headers` /
+`vercel.json` are generated from it. A Node test enforces the contract so the
+embed cannot silently regress.
 
-### 2. `Permissions-Policy: usb=()` warning (low)
+### 2. Demo could be crawled and indexed (high)
+
+`index.html` carried `<meta name="robots" content="noindex,follow">`, but
+`robots.txt` said `Allow: /` and advertised a sitemap. The two signals
+contradicted each other. `robots.txt` now disallows crawling and a Node test
+checks both signals together. Indexing stays off until the owner authorises it.
+
+### 3. `Permissions-Policy: usb=()` warning (low)
 
 Older Chromium WebViews log "Unrecognized feature: 'usb'" on every load. The
 directive is removed; the policy keeps camera, microphone, geolocation and
 payment.
 
-### 3. Food-cinema chapter text below 4.5:1 (medium)
+### 4. Food-cinema chapter text below 4.5:1 (medium)
 
 axe-core on the built V5 homepage reported two serious `color-contrast`
 failures in the active chapter:
@@ -54,21 +63,21 @@ to `#6f4522`, so even the first frame passes:
 - `.plate-index` at 0.9 opacity ≈ 5.5:1
 - body copy at 0.9 opacity ≈ 9.5:1
 
-### 4. Dialog close controls scrolled out of reach (medium)
+### 5. Dialog close controls scrolled out of reach (medium)
 
 `.dialog-top` was static inside a scrolling `<dialog>`. It is now sticky with a
 matching background, negative-margin bleed and top radius, so Back and Close
 stay reachable on short screens. Verified at 384×394: after scrolling the dialog
 to its end, the close button stays at `top: 28.7px`.
 
-### 5. Filter chips animated their background (medium, preventative)
+### 6. Filter chips animated their background (medium, preventative)
 
 The shared button rule transitioned `background-color`. An off-screen chip can
 keep the start colour while the pressed label changes, which produced a 1.08:1
 state in the previous line. `.filter-row button` now transitions only transform
 and border colour.
 
-### 6. Dev dependency advisories (high)
+### 7. Dev dependency advisories (high)
 
 `cross-spawn 7.0.0–7.0.6` (critical) and `ws 8.0.0–8.22.2` (high) were resolved
 through `overrides` to `^7.1.2` and `^8.23.1`. `npm audit` and
@@ -98,7 +107,7 @@ through `overrides` to `^7.1.2` and `^8.23.1`. `npm audit` and
 | ESLint | `node node_modules/eslint/bin/eslint.js .` | Pass, 0 warnings |
 | Header drift | `node scripts/generate-headers.mjs --check` | In sync |
 | Assets | `node scripts/validate-assets.mjs` | 36 referenced, 77 deployed, 0 missing/empty |
-| Node regressions | `node --test tests/node/*.test.mjs` | 6/6 pass |
+| Node regressions | `npm run test:node` | 7/7 pass |
 | Audit | `npm audit` | 0 vulnerabilities |
 | Audit (prod) | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 | Lockfile | `npm ci --dry-run` | Up to date |
@@ -113,16 +122,30 @@ through `overrides` to `^7.1.2` and `^8.23.1`. `npm audit` and
 - Dish dialog opens at `scrollTop 0`, sticky close stays visible after scrolling.
 - Console: 0 messages.
 
+### Runtime checks (live production Worker)
+
+- `/` returns 200; `release.json` reports the merged commit.
+- CSP includes the two-origin `frame-src`; HSTS, `X-Frame-Options: DENY`,
+  `nosniff`, Referrer-Policy and the trimmed Permissions-Policy are present.
+- `robots.txt` disallows crawling and `index.html` keeps the `noindex` meta tag.
+- 16 document/font assets and 26 static `/images|models` literals all return 200.
+- No horizontal overflow at the 384 px WebView width; console is empty.
+
 ## Not run here
 
 - Playwright Chromium/WebKit and the repo's axe specs: no browser binaries for
   android/arm64. CI runs them on desktop Chromium, Pixel 7 and iPhone WebKit.
+  The merged commit's CI run is green, including `immersive-world.spec.ts`.
 - Lighthouse: no Chrome/CDP on this host and no CI job yet.
-- The Google Maps iframe under the real CSP: local preview does not send the
-  Cloudflare `_headers`. Verified on the Cloudflare preview after deployment.
+- The in-app WebView never produced animation frames while the tab was in the
+  background (`requestAnimationFrame` did not fire), so 3D readiness cannot be
+  judged there; Chromium's SwiftShader suite covers it in CI.
 
 ## Deployment
 
-Push this branch and the connected Cloudflare Workers Builds integration creates
-a preview deployment. `release.json` reports the commit that produced the build,
-so `scripts/verify-public.mjs` can be run against the preview URL with that SHA.
+Merged to `main` as `b87adb0b7c8b0d886501d9d664743e9256f541d3` via PR #23
+(squash). The connected Cloudflare Workers Builds integration deployed that
+commit to `https://shanti-sagar-hotel.meetatiwari47.workers.dev`, and the live
+`release.json` reports the same SHA. The branch preview
+`https://remediation-v5-delivery-shanti-sagar-hotel.meetatiwari47.workers.dev`
+remains available as the pre-merge rollback reference.
