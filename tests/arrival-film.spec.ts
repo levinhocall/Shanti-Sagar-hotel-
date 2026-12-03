@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test'
+
+test('arrival camera advances and reverses; skip focuses the headline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const opening = page.locator('#arrival')
+  await expect(opening).toHaveAttribute('data-animated', 'true')
+  await expect(opening.locator('img')).toHaveJSProperty('complete', true)
+  await expect(opening).toHaveAttribute('data-film-progress', '0.000')
+  await opening.evaluate(el => {
+    const travel = el.clientHeight - el.firstElementChild!.clientHeight
+    scrollTo({ top: travel * .92, behavior: 'instant' })
+  })
+  await expect.poll(async () => Number(await opening.getAttribute('data-film-progress'))).toBeGreaterThan(.9)
+  await expect(opening.locator('.arrival-film__copy')).toHaveCSS('opacity', '1')
+  await page.evaluate(() => scrollTo({ top:0, behavior:'instant' }))
+  await expect(opening).toHaveAttribute('data-film-progress', '0.000')
+  await opening.getByRole('button', { name: 'Skip intro' }).click()
+  await expect(opening).toHaveAttribute('data-animated', 'false')
+  await expect(opening.getByRole('heading')).toBeFocused()
+  await expect(opening.getByText(/illustrative food/i)).toBeVisible()
+})
+
+test('the opening does not pin on reduced motion or if the artwork fails', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/images/arrival/**', route => route.abort())
+  await page.goto('/')
+  const opening = page.locator('#arrival')
+  await expect(opening).toHaveAttribute('data-status','fallback')
+  await expect(opening).toHaveAttribute('data-animated','false')
+  await expect(opening.getByRole('heading')).toBeVisible()
+  await expect(opening.getByRole('link',{name:'View Menu'})).toHaveAttribute('href','#delivery-menu')
+})
+
+test('filtered gallery keeps the original keyboard viewer and deep links', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const gallery = page.locator('#gallery')
+  const concept = gallery.getByRole('button', { name: 'Concept artwork', exact:true })
+  await concept.click()
+  await expect(concept).toHaveAttribute('aria-pressed','true')
+  await expect(gallery.locator('.gallery-plate')).toHaveCount(2)
+  const courtyard = gallery.getByRole('button', { name:/Open gallery: Embers and paneer/ })
+  await courtyard.click()
+  await expect(page).toHaveURL(/gallery=paneer-tikka-concept/)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button',{name:'Next gallery image'}).click()
+  await expect(page).toHaveURL(/gallery=north-indian-feast/)
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+  await expect(courtyard).toBeFocused()
+})

@@ -42,7 +42,7 @@ test('mobile quick actions stay reachable after a long scroll', async ({ page, i
   await page.locator('#location').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   const bar = page.getByRole('navigation', { name: 'Restaurant quick actions' })
   for (const [name, url] of [
-    ['Menu', '#menu'], ['Call', 'tel:+912512527778'], ['Directions', 'https://www.google.com/maps/dir/'],
+    ['Menu', '#delivery-menu'], ['Call', 'tel:+919175216504'], ['Directions', 'https://www.google.com/maps/dir/'],
     ['Order', 'https://www.zomato.com/mumbai/shanti-sagar-pure-veg-ulhasnagar-thane/order'],
   ]) {
     const link = bar.getByRole('link', { name, exact: true })

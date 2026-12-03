@@ -74,10 +74,11 @@ function DishDetail({ dish, onClose, onChange }: { dish: DishItem; onClose: () =
   );
 }
 
-function GalleryDetail({ id, onClose, onChange }: { id: string; onClose: () => void; onChange: (panel: Panel) => void }) {
-  const index = GALLERY_ITEMS.findIndex(item => item.id === id);
-  const item = GALLERY_ITEMS[index];
-  const move = (step: number) => onChange({ kind: 'gallery', id: GALLERY_ITEMS[nextIndex(index, step, GALLERY_ITEMS.length)].id });
+function GalleryDetail({ id, galleryItems, onClose, onChange }: { id: string; galleryItems: typeof GALLERY_ITEMS; onClose: () => void; onChange: (panel: Panel) => void }) {
+  const collection = galleryItems.some(item => item.id === id) ? galleryItems : GALLERY_ITEMS;
+  const index = collection.findIndex(item => item.id === id);
+  const item = collection[index];
+  const move = (step: number) => { if (collection.length > 1) onChange({ kind: 'gallery', id: collection[nextIndex(index, step, collection.length)].id }); };
   const swipe = useSwipe(move);
   const reduced = useReducedMotion();
   if (!item) return null;
@@ -94,17 +95,17 @@ function GalleryDetail({ id, onClose, onChange }: { id: string; onClose: () => v
         <figcaption>{item.title} <span>· {item.conceptOnly ? "AI concept image" : "Illustrative photography"}</span></figcaption>
       </motion.figure>
       <div className="gallery-controls">
-        <button className="icon-button" aria-label="Previous gallery image" onClick={() => move(-1)}><CaretLeft aria-hidden /></button>
-        <span aria-live="polite">{index + 1} / {GALLERY_ITEMS.length}</span>
-        <button className="icon-button" aria-label="Next gallery image" onClick={() => move(1)}><CaretRight aria-hidden /></button>
+        <button className="icon-button" disabled={collection.length < 2} aria-label="Previous gallery image" onClick={() => move(-1)}><CaretLeft aria-hidden /></button>
+        <span aria-live="polite">{index + 1} / {collection.length}</span>
+        <button className="icon-button" disabled={collection.length < 2} aria-label="Next gallery image" onClick={() => move(1)}><CaretRight aria-hidden /></button>
       </div>
     </div>
   );
 }
 
-type DialogProps = { panel: Panel | null; onClose: () => void; onChange: (panel: Panel) => void; onExit: () => void };
+type DialogProps = { panel: Panel | null; onClose: () => void; onChange: (panel: Panel) => void; onExit: () => void; galleryItems: typeof GALLERY_ITEMS };
 
-export function ExplorerDialog({ panel, onClose, onChange, onExit }: DialogProps) {
+export function ExplorerDialog({ panel, onClose, onChange, onExit, galleryItems }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
@@ -135,7 +136,7 @@ export function ExplorerDialog({ panel, onClose, onChange, onExit }: DialogProps
       }}>
         {panel && isOpen && <motion.div key="surface" className="dialog-surface" initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .28 }}>
-          {dish ? <DishDetail key={dish.id} dish={dish} onClose={onClose} onChange={onChange} /> : <GalleryDetail key={panel.id} id={panel.id} onChange={onChange} onClose={onClose} />}
+          {dish ? <DishDetail key={dish.id} dish={dish} onClose={onClose} onChange={onChange} /> : <GalleryDetail key={panel.id} id={panel.id} galleryItems={galleryItems} onChange={onChange} onClose={onClose} />}
         </motion.div>}
       </AnimatePresence>
     </dialog>

@@ -4,10 +4,10 @@ import { motion, useReducedMotion } from 'motion/react';
 import { BrandLotus } from './BrandLotus';
 
 const links = [
-  ['The menu', 'menu'], ['The experience', 'experience'], ['Our story', 'story'], ['Gallery', 'gallery'],
+  ['The menu', 'delivery-menu'], ['The experience', 'experience'], ['Our story', 'story'], ['Gallery', 'gallery'],
 ] as const;
 const fullNavigation = [
-  ['Menu', 'menu'], ['The art of the plate', 'food-stories'], ['The experience', 'experience'],
+  ['Menu', 'delivery-menu'], ['The art of the plate', 'food-stories'], ['The experience', 'experience'],
   ['Our story', 'story'], ['Gallery', 'gallery'], ['Reviews', 'reviews'], ['Visit restaurant', 'location'],
 ] as const;
 
@@ -39,7 +39,7 @@ export function Navigation() {
 
   return <header className="cover-masthead">
     <div className="cover-navigation">
-      <a className="cover-brand" href="#home">
+      <a className="cover-brand" href="#arrival">
         <BrandLotus /><span>Shanti Sagar{' '}<small>Pure Veg</small></span>
       </a>
       <nav className="cover-desktop-links" aria-label="Main navigation">

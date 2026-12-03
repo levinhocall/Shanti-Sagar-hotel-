@@ -16,10 +16,21 @@ export function ImmersiveStage() {
         if (current) dispose = mountImmersiveWorld(element, quality);
       }).catch(() => { if (current) element.dataset.state = 'fallback'; });
     };
-    // Give the browser a paint for its LCP image and editorial cover first.
-    const frame = requestAnimationFrame(() => { if (current) timer = window.setTimeout(start, 16); });
-    let timer = 0;
-    return () => { current = false; cancelAnimationFrame(frame); clearTimeout(timer); dispose?.(); };
+    // Do not compete with the opening artwork. Warm up the shared renderer
+    // only as a 3D scene approaches, including visits via deep links.
+    const holder = Array.from(document.querySelectorAll('[data-immersive]'));
+    let observer: IntersectionObserver | undefined;
+    if ('IntersectionObserver' in window && holder.length) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer?.disconnect();
+        start();
+      }, { rootMargin: '350px 0px' });
+      holder.forEach(stage => observer?.observe(stage));
+    } else {
+      start();
+    }
+    return () => { current = false; observer?.disconnect(); dispose?.(); };
   }, [quality]);
   return <div ref={host} className="immersive-world" aria-hidden="true" data-quality={quality}
     data-state={quality === 'fallback' ? 'fallback' : 'loading'} />;

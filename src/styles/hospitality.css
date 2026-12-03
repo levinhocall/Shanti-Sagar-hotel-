@@ -156,3 +156,8 @@
   .mobile-dining-actions a:focus-visible { outline-offset: -3px; }
   body:has(dialog[open]) .mobile-dining-actions { display: none; }
 }
+
+.gallery-edition-filters { display:flex; gap:.55rem; flex-wrap:wrap; margin:0 0 1.5rem; }
+.gallery-edition-filters button { min-height:44px; border:1px solid #947e65; padding:.55rem .9rem; color:inherit; background:transparent; font:inherit; font-size:.86rem; }
+.gallery-edition-filters button[aria-pressed="true"] { background:#e5c398; color:#221911; border-color:#e5c398; }
+.gallery-edition-filters button:focus-visible { outline:2px solid #9c6a34; outline-offset:3px; }
