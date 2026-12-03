@@ -1,7 +1,7 @@
 name: V3 Quality Gate
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main, 'feature/**', 'remediation/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -26,6 +26,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
+      - name: Security header drift
+        run: npm run headers:check
+      - name: Asset reference integrity
+        run: npm run assets:check
+      - name: Node regression tests
+        run: npm run test:node
+      - name: Production dependency audit
+        run: npm run audit:prod
       - run: npm run build
       - name: Validate Cloudflare Worker package
         run: npx --no-install wrangler deploy --dry-run
